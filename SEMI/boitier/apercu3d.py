@@ -5,8 +5,9 @@
 import base64, json, os, re, subprocess
 D = os.path.dirname(os.path.abspath(__file__))
 b64 = lambda p: base64.b64encode(open(p, 'rb').read()).decode()
-face, back = b64('/tmp/face.jpg'), b64('/tmp/back.jpg')
+face, faceK, back = b64('/tmp/face.jpg'), b64('/tmp/faceK.jpg'), b64('/tmp/back.jpg')
 holes = json.load(open(os.path.join(D, 'facade-trous.json')))
+holesK = json.load(open(os.path.join(D, 'facade-trous-knobs.json')))
 html = r"""<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ocTavio SEMI – boîtier 3D</title>
@@ -21,7 +22,7 @@ canvas{display:block}
 </style>
 </head><body>
 <div id="ui"><b>ocTavio SEMI</b>
-<button id="tolex" class="on">Tolex noir</button><button id="wood">Noyer</button>
+<button id="sl" class="on">Sliders</button><button id="kn">Knobs</button><span style="width:10px"></span><button id="tolex" class="on">Tolex noir</button><button id="wood">Noyer</button>
 <span style="width:10px"></span>
 <button data-v="front">Avant</button><button data-v="side">Côté</button><button data-v="back">Arrière</button><button data-v="top">Dessus</button>
 </div>
@@ -30,13 +31,13 @@ canvas{display:block}
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-const H = __HOLES__;
-const W = 475, P = 387, T = 2, LEAN = 10 * Math.PI / 180, TH = 12;      // panel, plywood
+const HS = { sl: __HOLES__, kn: __HOLESK__ }; let H, P, PH, PD, HT, zTop, root;
+const W = 475, T = 2, LEAN = 10 * Math.PI / 180, TH = 12;      // panel, plywood
 const RB = 22, RT = 12, REC = 0, DB = 170;  // panel flush with the box front, top board right on the panel edge                                // bottom/top rails, recess, base depth
-const PH = P * Math.cos(LEAN), PD = P * Math.sin(LEAN);                   // panel rise / setback
-const HT = RB + PH + RT;                                                  // total height
+
+
 const zf = DB / 2, zb = -DB / 2;                                          // front / back of the base
-const zTop = zf - REC - PD - RT * Math.tan(LEAN);                         // front edge of the top
+
 const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio));
 renderer.setSize(innerWidth, innerHeight); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true;
 document.body.appendChild(renderer.domElement);
@@ -53,7 +54,7 @@ const loader = new THREE.TextureLoader();
 const tex = b => { const t = loader.load('data:image/jpeg;base64,' + b); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const black = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: .55, metalness: .4 });
 const chrome = new THREE.MeshStandardMaterial({ color: 0xd0d0cc, roughness: .25, metalness: 1 });
-const add = (m, x, y, z) => { m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; scene.add(m); return m; };
+const add = (m, x, y, z) => { m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; root.add(m); return m; };
 // ---- surface textures
 function canvasTex(draw, w = 1024, h = 512) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
@@ -68,8 +69,12 @@ const mats = { tolex: new THREE.MeshStandardMaterial({ map: tolexTex, roughness:
 let skin = mats.tolex;
 const planarUV = (geo, s = 300) => { const p = geo.attributes.position, uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) { uv[2 * i] = (p.getX(i) + p.getZ(i)) / s; uv[2 * i + 1] = (p.getY(i) + p.getZ(i) * .3) / (s / 2); } geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return geo; };
+const faceS = tex('__FACE__'), faceK = tex('__FACEK__'), skinned = [];
+function build(kind) {
+if (root) scene.remove(root); root = new THREE.Group(); scene.add(root); H = HS[kind];
+P = H.H; PH = P * Math.cos(LEAN); PD = P * Math.sin(LEAN); HT = RB + PH + RT; zTop = zf - REC - PD - RT * Math.tan(LEAN);
 // ---- the box : two sloped sides, top, bottom, front bottom rail, back
-const box = new THREE.Group(); scene.add(box); const skinned = [];
+const box = new THREE.Group(); root.add(box); skinned.length = 0;
 const part = (geo, x, y, z) => { const m = new THREE.Mesh(planarUV(geo), skin); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; box.add(m); skinned.push(m); return m; };
 function sideShape() {
   const s = new THREE.Shape(), pts = [[zb, 0], [zf, 0], [zf, RB], [zTop, HT], [zb, HT]], rr = [6, 6, 2, 10, 10], n = pts.length;
@@ -99,8 +104,8 @@ for (const sx of [-1, 1]) for (const [y, z] of [[HT, zb], [0, zb], [0, zf], [HT,
   const c = new THREE.Mesh(new THREE.SphereGeometry(9, 16, 12), chrome); c.scale.set(1, .9, .9); add(c, sx * (W / 2 + TH - 3), y + (y ? -4 : 4), z + (z === zb ? 4 : -4));
 }
 // ---- panel (texture = the real panel drawing), leaning back 10 deg, set REC mm into the box
-const faceMat = new THREE.MeshStandardMaterial({ map: tex('__FACE__'), roughness: .5, metalness: .35 });
-const panel = new THREE.Group(); scene.add(panel);
+const faceMat = new THREE.MeshStandardMaterial({ map: kind === 'kn' ? faceK : faceS, roughness: .5, metalness: .35 });
+const panel = new THREE.Group(); root.add(panel);
 const pm = new THREE.Mesh(new THREE.BoxGeometry(W, T, P), [black, black, faceMat, black, black, black]); pm.castShadow = pm.receiveShadow = true;
 pm.position.set(0, -T / 2, -P / 2); panel.add(pm);
 panel.position.set(0, RB, zf - REC); panel.rotation.x = Math.PI / 2 - LEAN;
@@ -108,7 +113,7 @@ const onPanel = (u, v, h) => new THREE.Vector3(u - W / 2, h, -P + v);
 const capMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: .35, metalness: .2 });
 const lineMat = new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: .4 });
 const holeMat = new THREE.MeshStandardMaterial({ color: 0x050505, roughness: .9 });
-for (const [k, x, yT, yB] of H.sliders) {
+for (const [k, x, yT, yB] of H.sliders || []) {
   const p = onPanel(x, yB - 60 * (H.def[k] ?? .5), 4.5);
   const cap = new THREE.Mesh(new THREE.BoxGeometry(9, 9, 12.4), capMat); cap.position.copy(p); cap.castShadow = true; panel.add(cap);
   const l = new THREE.Mesh(new THREE.BoxGeometry(8.4, .3, .8), lineMat); l.position.copy(p).add(new THREE.Vector3(0, 4.6, 0)); panel.add(l);
@@ -123,8 +128,21 @@ for (const [k, x, y] of H.toggles) {
 }
 for (const [k, x, y] of H.leds) { const l = new THREE.Mesh(new THREE.SphereGeometry(1.6, 16, 8), new THREE.MeshStandardMaterial({ color: 0x9c1d16, emissive: 0x401010 })); l.position.copy(onPanel(x, y, .6)); panel.add(l); }
 for (const [x, y] of H.buttons) { const b = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 4, 24), capMat); b.position.copy(onPanel(x, y, 2)); panel.add(b); }
+for (const [k, x, y] of H.knobs || []) {
+  const g = new THREE.Group(); g.position.copy(onPanel(x, y, 0)); panel.add(g);
+  const kb = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.6, 13, 32), capMat); kb.position.y = 6.5; kb.castShadow = true; g.add(kb);
+  const sk = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 6.4, 1.2, 32), capMat); sk.position.y = .6; g.add(sk);
+  const ln = new THREE.Mesh(new THREE.BoxGeometry(.8, .3, 4), lineMat); ln.position.set(0, 13.05, -2.6); g.add(ln);
+  g.rotation.y = -(-150 + 300 * (H.def[k] ?? .5)) * Math.PI / 180;
+}
+skinned.forEach(m => m.material = skin);
+}
 // ---- UI
 function setSkin(k) { skin = mats[k]; skinned.forEach(m => m.material = skin); document.querySelectorAll('#tolex,#wood').forEach(b => b.classList.toggle('on', b.id === k)); }
+function setKind(k) { build(k); document.querySelectorAll('#sl,#kn').forEach(b => b.classList.toggle('on', b.id === k)); info.textContent = k === 'kn' ? KN_TXT : SL_TXT; ctl.target.set(0, HT / 2 - 10, 0); }
+const info = document.getElementById('info'), SL_TXT = info.textContent, KN_TXT = 'Version knobs : façade 475 × 267 mm (120 mm de moins en hauteur), boîte environ 499 × 297 × 170 mm. Mêmes jacks et mêmes circuits, potentiomètres rotatifs de 9 mm avec boutons de 11 mm.';
+document.getElementById('sl').onclick = () => setKind('sl'); document.getElementById('kn').onclick = () => setKind('kn');
+build('sl');
 document.getElementById('tolex').onclick = () => setSkin('tolex'); document.getElementById('wood').onclick = () => setSkin('wood');
 const views = { front: [380, 420, 1050], side: [1150, 330, 250], back: [-450, 420, -1000], top: [0, 1300, 300] };
 function view(v) { cam.position.set(...views[v]); ctl.target.set(0, HT / 2 - 10, 0); ctl.update(); }
@@ -135,9 +153,9 @@ addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.up
 window.__ready = true;
 </script></body></html>"""
 defs = json.loads(subprocess.run(['node', '-e', "eval(require('fs').readFileSync('" + os.path.join(D, '..', 'source', 'def.js') + "','utf8')+';global.D=SEMI_DEF');const o={};D.tiers.forEach(t=>t.secs.forEach(s=>{s.sl.forEach(a=>o[s.id+'.'+a[0]]=a[2]);(s.sw||[]).forEach(a=>o[s.id+'.'+a[0]]=a[3]);}));console.log(JSON.stringify(o))"], capture_output=True, text=True).stdout)
-holes['def'] = defs
+holes['def'] = defs; holesK['def'] = defs
 m = re.search(r'<script type="module">(.*?)</script>', html, re.S)
-src = m.group(1).replace('__HOLES__', json.dumps(holes)).replace('__FACE__', face).replace('__BACK__', back)
+src = m.group(1).replace('__HOLES__', json.dumps(holes)).replace('__HOLESK__', json.dumps(holesK)).replace('__FACEK__', faceK).replace('__FACE__', face).replace('__BACK__', back)
 src = src.replace("'three/addons/", "'three/examples/jsm/")
 B = '/home/claude/work/b3d'; open(B + '/main.js', 'w').write(src)
 subprocess.run([B + '/node_modules/.bin/esbuild', B + '/main.js', '--bundle', '--minify', '--format=iife', '--outfile=' + B + '/out.js'], check=True, cwd=B)

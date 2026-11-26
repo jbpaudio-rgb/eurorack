@@ -4,8 +4,9 @@ const NS = 'http://www.w3.org/2000/svg';
 const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
 const txt = (s, a, p) => { const e = el('text', a, p); e.textContent = s; return e; };
 // ---------------------------------------------------------------- geometry (mm)
-const SP = 15, SWCOL = 14, PAD = 5, JP = 12.5, STRIP = 8, TOP = 4, TIERH = 122, BOT = 17, TRAVEL = 60;
-const Y_LAB = 12.8, Y_TOP = 21.5, Y_IN = 99, Y_OUT = 114;           // slider label, cap centre at value 1 (value 0 = Y_TOP + 60)
+const KN = /[?&]knobs/.test(location.search), DY = KN ? 40 : 0;   // ?knobs : comparison version with rotary pots (tiers 40 mm shorter)
+const SP = 15, SWCOL = 14, PAD = 5, JP = 12.5, STRIP = 8, TOP = 4, TIERH = 122 - DY, BOT = 17, TRAVEL = 60;
+const Y_LAB = 12.8, Y_TOP = 21.5, Y_IN = 99 - DY, Y_OUT = 114 - DY, Y_KN = 30;           // slider label, cap centre at value 1 (value 0 = Y_TOP + 60)
 const FONT = "'Barlow Condensed','Arial Narrow',sans-serif";
 const secW = s => { const g = s.sl.length * SP + (s.sw ? SWCOL : 0) + (s.midi ? SWCOL + 2 : 0) + (s.spk ? 38 : 0); const cols = Math.max(s.in.length, s.out.length); return 2 * PAD + Math.max(g, cols * JP); };
 const tierW = SEMI_DEF.tiers.map(t => t.secs.reduce((a, s) => a + secW(s), 0));
@@ -72,14 +73,14 @@ function drawSection(s, X, y0, W, p) {
   const g = el('g', {}, p);
   el('rect', { x: X + .9, y: y0 + .9, width: W - 1.8, height: TIERH - 1.8, fill: 'none', stroke: '#6a6a6a', 'stroke-width': .35, rx: .6 }, g);
   el('line', { x1: X + .9, y1: y0 + 8.4, x2: X + W - .9, y2: y0 + 8.4, stroke: '#6a6a6a', 'stroke-width': .3 }, g);
-  el('line', { x1: X + .9, y1: y0 + 90.5, x2: X + W - .9, y2: y0 + 90.5, stroke: '#4a4a4a', 'stroke-width': .3, 'stroke-dasharray': '1 .8' }, g);
+  el('line', { x1: X + .9, y1: y0 + 90.5 - DY, x2: X + W - .9, y2: y0 + 90.5 - DY, stroke: '#4a4a4a', 'stroke-width': .3, 'stroke-dasharray': '1 .8' }, g);
   txt(s.title, { x: X + W / 2, y: y0 + 6.1, fill: '#fff', 'font-family': FONT, 'font-weight': 700, 'font-size': 3.3, 'text-anchor': 'middle', 'letter-spacing': .35 }, g);
   if (s.led) { const c = el('circle', { cx: X + W - 5, cy: y0 + 4.7, r: 1.5, fill: 'url(#lamp)', opacity: .15 }, g); el('circle', { cx: X + W - 5, cy: y0 + 4.7, r: 1.9, fill: 'none', stroke: '#888', 'stroke-width': .25 }, g); LEDS[s.id] = c; }
   const gw = s.sl.length * SP + (s.sw ? SWCOL : 0) + (s.midi ? SWCOL + 2 : 0) + (s.spk ? 38 : 0), x0 = X + (W - gw) / 2;
-  if (s.spk) drawSpeaker(x0 + 19, y0 + 47, g);
+  if (s.spk) drawSpeaker(x0 + 19, y0 + (KN ? 29.5 : 47), g);
   if (s.midi) drawMidiPanel(x0 + s.sl.length * SP + (SWCOL + 2) / 2, y0, g);
   s.sl.forEach(([k, label, , sc], i) => drawSlider(s.id + '.' + k, label, sc, x0 + SP * (i + .5), y0, g, s.title));
-  (s.sw || []).forEach(([k, label, opts], i) => drawToggle(s.id + '.' + k, label, opts, x0 + s.sl.length * SP + (s.spk ? 38 : 0) + SWCOL / 2, y0 + (s.sw.length === 1 ? 46 : 34 + 32 * i), g, s.title));
+  (s.sw || []).forEach(([k, label, opts], i) => drawToggle(s.id + '.' + k, label, opts, x0 + s.sl.length * SP + (s.spk ? 38 : 0) + SWCOL / 2, y0 + (KN ? (s.sw.length === 1 ? 30 : 20 + 21 * i) : (s.sw.length === 1 ? 46 : 34 + 32 * i)), g, s.title));
   const cols = Math.max(s.in.length, s.out.length), pitch = Math.min(15, (W - 2 * PAD) / cols);
   [[s.in, Y_IN, 'in'], [s.out, Y_OUT, 'out']].forEach(([list, yy, d]) => {
     const off = X + W / 2 - pitch * list.length / 2;
@@ -90,6 +91,7 @@ function drawSlider(key, label, sc, x, y0, p, title) {
   LAB[key] = title + ' · ' + label;
   const lt = txt(label, { x, y: y0 + Y_LAB, fill: '#fff', 'font-family': FONT, 'font-weight': 700, 'font-size': 2.15, 'text-anchor': 'middle', 'letter-spacing': .15 }, p);
   if (label.length > 7) { lt.setAttribute('textLength', Math.min(12.6, label.length * 1.35)); lt.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+  if (KN) return drawKnob(key, sc, x, y0 + Y_KN, p);
   const yT = y0 + Y_TOP, yB = yT + TRAVEL;
   // scale
   if (Array.isArray(sc)) {
@@ -115,6 +117,17 @@ function drawSlider(key, label, sc, x, y0, p, title) {
   SL[key] = { cap, yT, yB };
   bindSlider(g, key);
   draw(key);
+}
+function drawKnob(key, sc, x, y, p) {                          // rotary pot, 300 deg, 11 mm knob
+  const ang = v => (-150 + 300 * v) * Math.PI / 180, n = Array.isArray(sc) ? sc.length - 1 : 10;
+  for (let q = 0; q <= n; q++) { const a = ang(q / n), r0 = 6.6, r1 = (q % 5 && !Array.isArray(sc)) ? 7.3 : 7.8;
+    el('line', { x1: x + r0 * Math.sin(a), y1: y - r0 * Math.cos(a), x2: x + r1 * Math.sin(a), y2: y - r1 * Math.cos(a), stroke: '#fff', 'stroke-width': .28 }, p); }
+  const g = el('g', { class: 'sl' }, p);
+  el('circle', { cx: x, cy: y, r: 6.5, fill: 'transparent' }, g);
+  el('circle', { cx: x, cy: y, r: 5.5, fill: 'url(#capg)', stroke: '#000', 'stroke-width': .3 }, g);
+  el('circle', { cx: x, cy: y, r: 4.3, fill: '#1c1c1c', stroke: '#2c2c2c', 'stroke-width': .2 }, g);
+  const cap = el('g', {}, g); el('line', { x1: x, y1: y - 1.4, x2: x, y2: y - 5.2, stroke: '#fff', 'stroke-width': .7, 'stroke-linecap': 'round' }, cap);
+  SL[key] = { cap, x, y, knob: 1 }; bindSlider(g, key); draw(key);
 }
 function drawToggle(key, label, opts, x, y, p, title) {
   LAB[key] = title + ' · ' + label;
@@ -143,11 +156,11 @@ function drawMidiJack(label, d, x, y, p) {
 }
 // LEARN button (MIDI channel = channel of the next note) and MIDI activity LED ; MIDI IN / OUT and USB are on the back panel
 function drawMidiPanel(x, y0, p) {
-  txt('MIDI', { x, y: y0 + 36, fill: '#fff', 'font-family': FONT, 'font-weight': 700, 'font-size': 2.15, 'text-anchor': 'middle' }, p);
-  const c = el('circle', { cx: x, cy: y0 + 40, r: 1.5, fill: 'url(#lamp)', opacity: .15 }, p); el('circle', { cx: x, cy: y0 + 40, r: 1.9, fill: 'none', stroke: '#888', 'stroke-width': .25 }, p); LEDS.midi = c;
-  txt('LEARN', { x, y: y0 + 56, fill: '#fff', 'font-family': FONT, 'font-weight': 700, 'font-size': 2.15, 'text-anchor': 'middle' }, p);
-  el('circle', { cx: x, cy: y0 + 62, r: 3.4, fill: 'url(#nut)', stroke: '#555', 'stroke-width': .2 }, p);
-  el('circle', { cx: x, cy: y0 + 62, r: 2.3, fill: '#1b1b1b', stroke: '#000', 'stroke-width': .2 }, p);
+  txt('MIDI', { x, y: y0 + 36 - DY * .45, fill: '#fff', 'font-family': FONT, 'font-weight': 700, 'font-size': 2.15, 'text-anchor': 'middle' }, p);
+  const c = el('circle', { cx: x, cy: y0 + 40 - DY * .45, r: 1.5, fill: 'url(#lamp)', opacity: .15 }, p); el('circle', { cx: x, cy: y0 + 40 - DY * .45, r: 1.9, fill: 'none', stroke: '#888', 'stroke-width': .25 }, p); LEDS.midi = c;
+  txt('LEARN', { x, y: y0 + 56 - DY * .45, fill: '#fff', 'font-family': FONT, 'font-weight': 700, 'font-size': 2.15, 'text-anchor': 'middle' }, p);
+  el('circle', { cx: x, cy: y0 + 62 - DY * .45, r: 3.4, fill: 'url(#nut)', stroke: '#555', 'stroke-width': .2 }, p);
+  el('circle', { cx: x, cy: y0 + 62 - DY * .45, r: 2.3, fill: '#1b1b1b', stroke: '#000', 'stroke-width': .2 }, p);
 }
 // 40 mm speaker behind a grille of holes
 function drawSpeaker(x, y, p) {
@@ -179,6 +192,7 @@ function drawJack(key, label, d, x, y, p, title) {
 function draw(key) {
   const S = SL[key]; if (!S) return; const v = PARAMS[key];
   if (S.toggle) S.lev.setAttribute('y2', S.y + (v ? 4.2 : -4.2));
+  else if (S.knob) S.cap.setAttribute('transform', `rotate(${-150 + 300 * v} ${S.x} ${S.y})`);
   else S.cap.setAttribute('transform', `translate(0 ${S.yB - TRAVEL * v})`);
 }
 // ---------------------------------------------------------------- sliders
