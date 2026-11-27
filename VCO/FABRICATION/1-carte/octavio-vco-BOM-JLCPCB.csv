@@ -42,7 +42,7 @@ MMBFJ112,Q2,SOT-23,,"MMBFJ112 (JFET N, D-S-G) - SMT bottom - laisser JLC choisir
 26k1 1% 0603,R79,R_0603_1608Metric,,SMT bottom - laisser JLC choisir (Basic de preference)
 15k4 1% 0603,R84,R_0603_1608Metric,,SMT bottom - laisser JLC choisir (Basic de preference)
 100 1% 0603,"R88,R89,R91,R92,R94,R95",R_0603_1608Metric,,SMT bottom - laisser JLC choisir (Basic de preference)
-1k 1% 0603,R9,R_0603_1608Metric,,"1k +3300 ppm/K (thermistance de compensation, collée à Q1) - SMT bottom - laisser JLC choisir (Basic de preference)"
+TFPT0603L1001FV,R9,R_0603_1608Metric,,"Vishay TFPT0603L1001FV : PTC lineaire 1k 1 % +4100 ppm/K (compensation thermique, remplace ERA-S33J102V obsolete), collee a Q1 - SMT bottom"
 500 Bourns 3314J-1-501E,RV7,Trim_SMD_Bourns_3314J,,"Bourns 3314J-1-501E (trimmer CMS, réglage V/OCT) - SMT bottom - laisser JLC choisir (Basic de preference)"
 1k Bourns 3314J-1-102E,RV8,Trim_SMD_Bourns_3314J,,"Bourns 3314J-1-102E (trimmer CMS, réglage HF) - SMT bottom - laisser JLC choisir (Basic de preference)"
 1k Bourns 3314J-1-102E,RV9,Trim_SMD_Bourns_3314J,,"Bourns 3314J-1-102E (trimmer CMS, symétrie du sinus) - SMT bottom - laisser JLC choisir (Basic de preference)"

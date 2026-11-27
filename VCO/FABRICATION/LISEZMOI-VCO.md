@@ -36,3 +36,6 @@
 - **LM13700** (U6, U7) : disponibilité LCSC (sinon NJM13700).
 - Carte dense : résistances et condensateurs en **0603**, trimmers en **CMS (Bourns 3314J)**.
 - Carte placée, **pas encore routée**. Au routage : Q1, R9 et C10 près de U1, pistes courtes.
+
+
+> **R9 (nov. 2026)** : la résistance +3300 ppm (Panasonic ERA-S33J102V / ERA-V33J102V) est obsolète. On la remplace par la **Vishay TFPT0603L1001FV** (PTC linéaire 1k 1 %, +0,41 %/°C, 0603), même empreinte, aucune modification de la carte. Dans ce circuit, R9 ne représente qu'une partie de la contre-réaction (avec RV7 et R10), donc le coefficient plus fort compense même un peu mieux la dérive que la pièce d'origine. Si JLC ne l'a pas, la laisser vide à l'assemblage et la souder à la main (Digi-Key 541-1166-1-ND).
