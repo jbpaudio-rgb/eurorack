@@ -24,7 +24,7 @@ FG28C0G1H220JNT06,TDK,3,C13,"22 pF C0G, pas 5 mm"
 ECA-1VM100,Panasonic,4,C1 C2,10 uF 35 V radial 5 mm
 ECA-1EM220,Panasonic,2,C12,22 uF 25 V radial 5 mm
 TL074ACN,Texas Instruments,2,U1 U2,TL074 DIP-14
-TL072CP,Texas Instruments,1,U3,TL072 DIP-8
+TL072ACP,Texas Instruments,1,U3,TL072 DIP-8
 110-44-314-41-001000,Mill-Max,2,U1 U2,Support DIP-14
 110-44-308-41-001000,Mill-Max,1,U3,Support DIP-8
 BC547CTA,onsemi,20,Q1-Q5,BC547C TO-92 (20 pour apparier 2 paires)
