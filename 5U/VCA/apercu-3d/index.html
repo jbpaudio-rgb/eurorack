@@ -85,6 +85,7 @@ function build(D, silkTex) {
     hdr: M(0x222224, .6, 0), gold: M(0xd8b25a, .3, .9), hole: M(0x050505, 1, 0)
   };
   mat.anod.side = THREE.DoubleSide;
+  mat.side = new THREE.MeshStandardMaterial({color: 0xd4d7db, roughness: .32, metalness: .9, side: THREE.DoubleSide});
   const W = D.W, H = D.H, T = D.T, ro = D.RIN + T, y0 = D.RAIL, y1 = H - D.RAIL;
   const root = new THREE.Group(); root.position.set(-W / 2, H / 2, 0); scene.add(root);
   const add = (g, m, p, parent = root, info) => { const o = new THREE.Mesh(g, m); if (p) o.position.set(...p); o.castShadow = o.receiveShadow = true; if (info) o.userData.info = info; parent.add(o); return o; };
@@ -110,32 +111,57 @@ function build(D, silkTex) {
     s.moveTo(0, -ro); s.absarc(ro, -ro, ro, Math.PI, Math.PI / 2, true); s.lineTo(ro, -T); s.absarc(ro, -ro, D.RIN, Math.PI / 2, Math.PI, false); s.closePath();
     const g = new THREE.ExtrudeGeometry(s, {depth: y1 - y0, bevelEnabled: false, curveSegments: 16});
     g.rotateX(Math.PI / 2);
-    const bend = add(g, mat.anod, [0, -y0, 0]);
-    const fl = add(new THREE.BoxGeometry(T, y1 - y0, D.D - ro), mat.anod, [T / 2, -(y0 + y1) / 2, -ro - (D.D - ro) / 2]);
+    const bend = add(g, mat.side, [0, -y0, 0], root, {t: 'Côté plié', s: 'Alu brut (masqué avant anodisation)'});
+    const fl = add(new THREE.BoxGeometry(T, y1 - y0, D.D - ro), mat.side, [T / 2, -(y0 + y1) / 2, -ro - (D.D - ro) / 2]);
     if (side) { for (const o of [bend, fl]) { o.scale.x = -1; o.position.x = W - o.position.x; } }
   }
 
   // ---------------- knobs (Moog style) and pots
-  const flutedKnob = (r, h) => {
-    const g = new THREE.CylinderGeometry(r, r * 1.02, h, 96, 1, false); const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), d = Math.hypot(x, z);
-      if (d > r * .9) { const k = 1 - .045 * Math.max(0, Math.cos(a * 18)) ** 3; p.setX(i, x * k); p.setZ(i, z * k); } }
-    g.computeVertexNormals(); g.rotateX(Math.PI / 2); return g;
+  // brushed aluminium insert : concentric brushing drawn on a canvas
+  const brushTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
+    x.fillStyle = '#b9bcc0'; x.fillRect(0, 0, 512, 512);
+    for (let r = 2; r < 256; r += .7) { const v = 165 + Math.random() * 70 | 0; x.strokeStyle = `rgba(${v},${v},${v + 4},.55)`; x.lineWidth = .8; x.beginPath(); x.arc(256, 256, r, 0, Math.PI * 2); x.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; })();
+  const insertMat = new THREE.MeshStandardMaterial({map: brushTex, roughness: .3, metalness: .5, color: 0xffffff, emissive: 0x2a2b2e});
+  const knobMat = new THREE.MeshStandardMaterial({color: 0x0b0b0c, roughness: .32, metalness: .05, side: THREE.DoubleSide});
+  // fluted body : rounded flutes around, rounded top edge, slight taper
+  const mooqBody = (R, h, n) => {
+    const seg = n * 8, rows = 14, pos = [], idx = [];
+    for (let j = 0; j <= rows; j++) { const v = j / rows, z = v * h;
+      const top = Math.max(0, (z - (h - 1.6)) / 1.6), shrink = 1 - .07 * (1 - Math.cos(top * Math.PI / 2)) - .02 * v;
+      const zz = z - 1.6 * top * top * .35;
+      for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2, f = .5 + .5 * Math.cos(a * n), groove = 1 - .055 * Math.pow(1 - f, 2.2) * (1 - top);
+        const r = R * shrink * groove; pos.push(Math.cos(a) * r, Math.sin(a) * r, zz); } }
+    for (let j = 0; j < rows; j++) for (let i = 0; i < seg; i++) { const p = j * (seg + 1) + i, q = p + seg + 1; idx.push(p, p + 1, q, p + 1, q + 1, q); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
   };
   const angles = {'CV LEVEL': -.6, 'RESPONSE': .9, 'FIXED CV': .35};
+  const moogKnob = (g, pointer, ang, info) => {
+    const R = 12.7, h = 15.5, z0 = pointer ? 3.2 : 1.0, rot = new THREE.Group(); rot.rotation.z = -ang * 1.8; g.add(rot);
+    if (pointer) {   // skirt with pointer line, 1-1/8"
+      const sk = new THREE.LatheGeometry([[0, 0], [16.4, 0], [16.6, .5], [16.2, 2.4], [13.5, 3.4], [0, 3.4]].map(p => new THREE.Vector2(...p)), 72);
+      sk.rotateX(Math.PI / 2); add(sk, knobMat, [0, 0, .4], rot, info);
+      const pl = add(new THREE.BoxGeometry(1.2, 4.6, .25), mat.white, [0, 14.2, 3.2], rot); pl.rotation.x = -.42;
+    } else {          // small flared base ring
+      const bs = new THREE.LatheGeometry([[0, 0], [13.4, 0], [13.5, .4], [13.1, 1.2], [0, 1.2]].map(p => new THREE.Vector2(...p)), 72);
+      bs.rotateX(Math.PI / 2); add(bs, knobMat, [0, 0, .3], rot, info);
+    }
+    add(mooqBody(R, h, 30), knobMat, [0, 0, z0], rot, info).rotation.z = Math.PI / 30;
+    // recessed top : black rim then brushed aluminium insert
+    add(new THREE.CylinderGeometry(11.6, 11.6, .6, 72).rotateX(Math.PI / 2), knobMat, [0, 0, z0 + h - .25], rot, info);
+    add(new THREE.CylinderGeometry(9.8, 9.8, .5, 72).rotateX(Math.PI / 2), insertMat, [0, 0, z0 + h - .05], rot, info);
+    // indicator : black engraved line on the insert + white dot on the black rim + white line down one flute
+    add(new THREE.BoxGeometry(.8, 8.4, .12), mat.blk, [0, 4.6, z0 + h + .26], rot);
+    add(new THREE.CylinderGeometry(.75, .75, .15, 20).rotateX(Math.PI / 2), mat.white, [0, 10.75, z0 + h + .08], rot);
+    if (!pointer) add(new THREE.CylinderGeometry(.75, .75, .15, 20).rotateX(Math.PI / 2), mat.white, [0, -10.75, z0 + h + .08], rot);
+    const st = add(new THREE.BoxGeometry(.9, .25, h - 2.6), mat.white, [0, R * .99, z0 + (h - 2.6) / 2 + .3], rot);
+    // two side set screws
+    for (const a of [Math.PI * .75, -Math.PI * .75]) { const sc = add(new THREE.CylinderGeometry(1.1, 1.1, .4, 6), mat.alu, [Math.sin(a) * R * .97, Math.cos(a) * R * .97, z0 + 2.6], rot); sc.rotation.z = -a; }
+  };
   for (const k of D.pots) {
     const g = new THREE.Group(); g.position.set(k.x, -k.y, 0); root.add(g);
-    const info = {t: k.name, s: k.pointer ? 'Pot 100k B · bouton à pointeur 1-1/8"' : 'Pot 10k B · bouton Moog 1"'};
-    if (k.pointer) {
-      const sk = add(new THREE.CylinderGeometry(16, 16.5, 2.4, 64).rotateX(Math.PI / 2), mat.knob, [0, 0, 1.3], g, info);
-      const ptr = add(new THREE.BoxGeometry(1.1, 9, .3), mat.white, [0, 0, 2.6], g); ptr.geometry.translate(0, 10.5, 0); ptr.rotation.z = -angles[k.name] * 1.8;
-    }
-    const zb = k.pointer ? 2.5 : 0.6;
-    add(flutedKnob(12.7, 14), mat.knob, [0, 0, zb + 7], g, info);
-    const cap = add(new THREE.CylinderGeometry(9.6, 9.6, .7, 64).rotateX(Math.PI / 2), mat.cap, [0, 0, zb + 14.3], g, info);
-    const line = add(new THREE.BoxGeometry(.9, 8, .2), mat.blk, [0, 0, zb + 14.75], g); line.geometry.translate(0, 4.6, 0);
-    line.rotation.z = -angles[k.name] * 1.8;
-    if (!k.pointer) for (const s of [-1, 1]) add(new THREE.CylinderGeometry(.9, .9, .3, 16).rotateX(Math.PI / 2), mat.white, [s * 11.4 * Math.sin(.18), 11.4 * Math.cos(.18) * (s > 0 ? 1 : 1), zb + 13.9], g);
+    const info = {t: k.name, s: k.pointer ? 'Pot 100k B · bouton Moog à pointeur 1-1/8"' : 'Pot 10k B · bouton Moog cannelé 1"'};
+    moogKnob(g, k.pointer, angles[k.name], info);
     // behind the panel : 24 mm pot body + lugs + nut
     add(new THREE.CylinderGeometry(12, 12, 9, 48).rotateX(Math.PI / 2), mat.alu, [0, 0, -T - 5.5], g, {t: k.name, s: 'Alpha 24 mm, canon 3/8"'});
     for (const dx of [-5, 0, 5]) add(new THREE.BoxGeometry(2.2, 9, .4), mat.alu, [dx, -14, -T - 7], g);
