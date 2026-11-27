@@ -42,7 +42,7 @@ def ticks(cx, cy, angles, r1=13.6, r2=15.4):
 
 # ---------------------------------------------------------------- layout (mm from the panel's top-left corner)
 TITLE_Y = 5.4
-K_CVL, K_RESP, K_FIX = 30.0, 62.0, 108.0
+K_CVL, K_RESP, K_FIX = 29.0, 69.5, 110.0       # equal spacing : 40.5 mm
 JX = 11.8                                    # jack columns : CX -/+ JX
 J_IN1, J_IN2 = 141.0, 160.0
 J_CV12, J_CV3 = 185.0, 201.5
@@ -65,14 +65,14 @@ for x0 in (0.3, W - 0.3 - BAND):
 
 text("VCA", CX, TITLE_Y, 2.6 * S)
 # CV LEVEL
-text("CV LEVEL", CX, 12.4, 1.062 * S)
+text("CV LEVEL", CX, 11.4, 1.062 * S)
 hole(CX, K_CVL, POT_HOLE); ticks(CX, K_CVL, (-135, -67.5, 0, 67.5, 135))
 # RESPONSE
-text("RESPONSE", CX, 43.5, 1.062 * S)
+text("RESPONSE", CX, K_RESP - 17.3, 1.062 * S)
 hole(CX, K_RESP, POT_HOLE); ticks(CX, K_RESP, (-135, -67.5, 0, 67.5, 135))
 text("LIN.", CX - 16.2, K_RESP + 14.6, 0.938 * S); text("EXP.", CX + 16.2, K_RESP + 14.6, 0.938 * S)
 # FIXED CONTROL VOLTAGE
-text("FIXED", CX, 82.0, 1.062 * S); text("CONTROL VOLTAGE", CX, 86.0, 1.062 * S)
+text("FIXED", CX, 84.0, 1.062 * S); text("CONTROL VOLTAGE", CX, 87.8, 1.062 * S)
 hole(CX, K_FIX, POT_HOLE)
 ang = [-135 + 45 * i for i in range(7)]
 ticks(CX, K_FIX, ang, 14.6, 16.2)
