@@ -1,0 +1,48 @@
+Qté,Pièce,Valeur / modèle,Repères sur la carte,Où l'acheter,Note
+1,Carte PCB 48 x 122 mm 2 couches,FABRICATION/octavio-902-vca-5u-CARTE-gerbers.zip,,JLCPCB (sans assemblage),FR4 1.6 mm ; HASL ; couleur au choix
+1,Façade 1 MU 53.975 x 222.25 mm,FABRICATION/octavio-902-vca-5u-FACADE-gerbers.zip,,JLCPCB (PCB aluminium 1.6 mm),vernis noir + sérigraphie blanche + HASL sans plomb (bandes argent)
+10,Résistance 1/4 W 1 % film métal,100k,R2 R3 R4 R5 R6 R9 R10 R36 R38 R39,Digi-Key / Mouser / Tayda,
+6,Résistance 1/4 W 1 %,1k,R12 R13 R20 R21 R40 R41,Digi-Key / Mouser / Tayda,
+5,Résistance 1/4 W 1 %,10k,R8 R14 R16 R23 R37,Digi-Key / Mouser / Tayda,
+4,Résistance 1/4 W 1 %,47k,R26 R27 R31 R33,Digi-Key / Mouser / Tayda,
+2,Résistance 1/4 W 1 %,4k7,R28 R29,Digi-Key / Mouser / Tayda,
+2,Résistance 1/4 W 1 %,200,R24 R25,Digi-Key / Mouser / Tayda,
+1,Résistance 1/4 W 1 %,150k,R1,Digi-Key / Mouser / Tayda,
+1,Résistance 1/4 W 1 %,20k,R7,Digi-Key / Mouser / Tayda,
+1,Résistance 1/4 W 1 %,16k5,R11,Digi-Key / Mouser,sinon 15k + 1k5 en série
+1,Résistance 1/4 W 1 %,29k4,R15,Digi-Key / Mouser,sinon 27k + 2k4 en série
+1,Résistance 1/4 W 1 %,2k4,R17,Digi-Key / Mouser / Tayda,
+1,Résistance 1/4 W 1 %,100,R18,Digi-Key / Mouser / Tayda,
+1,Résistance 1/4 W 1 %,59k,R19,Digi-Key / Mouser,sinon 56k + 3k en série
+1,Résistance 1/4 W 1 %,21k5,R22,Digi-Key / Mouser,22k marche aussi
+1,Résistance 1/4 W 1 %,470k,R30,Digi-Key / Mouser / Tayda,
+1,Résistance 1/4 W 1 %,133k,R32,Digi-Key / Mouser,sinon 130k + 3k3
+1,Résistance 1/4 W 1 %,140k,R34,Digi-Key / Mouser,sinon 120k + 20k
+1,Résistance 1/4 W 1 %,49k9,R35,Digi-Key / Mouser,sinon 47k + 2k7
+6,Condensateur céramique pas 5.08 mm,100 nF 50 V,C3 C4 C5 C6 C7 C8,Digi-Key / Tayda,
+2,Condensateur céramique C0G pas 5.08 mm,100 pF,C10 C11,Digi-Key / Tayda,
+1,Condensateur céramique C0G pas 5.08 mm,47 pF,C9,Digi-Key / Tayda,
+1,Condensateur céramique C0G pas 5.08 mm,22 pF,C13,Digi-Key / Tayda,
+2,Électrolytique radial 5 mm pas 2 mm,10 uF 35 V,C1 C2,Digi-Key / Tayda,patte longue = + (carré sur la carte)
+1,Électrolytique radial 5 mm pas 2 mm,22 uF 25 V,C12,Digi-Key / Tayda,
+2,Ampli-op DIP-14,TL074CN,U1 U2,Digi-Key / Tayda,
+1,Ampli-op DIP-8,TL072CP,U3,Digi-Key / Tayda,
+2,Support de circuit intégré,DIP-14,U1 U2,Digi-Key / Tayda,
+1,Support de circuit intégré,DIP-8,U3,Digi-Key / Tayda,
+20,Transistor NPN TO-92,BC547C,Q1 Q2 Q3 Q4 (+ Q5),Tayda / Digi-Key,en acheter ~20 pour trier 2 paires appariées ; Q5 = n'importe lequel (BC547B ou 2N3904 aussi)
+3,Diode,1N4148,D3 D4 D5,Tayda / Digi-Key,
+2,Zener 0.5 W,BZX79-C8V2 (8.2 V),D6 D7,Tayda / Digi-Key,
+2,Diode Schottky,1N5817,D1 D2,Tayda / Digi-Key,protection inversion
+1,Trimmer vertical 3362P,10k (103),RV1 (CV REJECT),Tayda / Digi-Key,
+1,Trimmer vertical 3362P,20k (203),RV2 (OFFSET),Tayda / Digi-Key,
+1,Connecteur d'alimentation dotcom,TE 640456-6 (MTA-100 6 broches mâle),J1,Digi-Key / Mouser,arracher la broche 2 (détrompeur dotcom)
+1,Potentiomètre 24 mm canon 3/8 tige 1/4 à souder,100k linéaire (B),FIXED CONTROL VOLTAGE,Small Bear Electronics,tout pot à canon 3/8 convient
+2,Potentiomètre 24 mm canon 3/8 tige 1/4 à souder,10k linéaire (B),CV LEVEL + RESPONSE,Small Bear Electronics,
+7,Jack 6.35 mm mono avec contact de coupure,Switchcraft 112AX (ou 12A),IN 1 IN 2 OUT+ OUT- CV1 CV2 CV3,Small Bear / Digi-Key / Mouser,trou de façade 3/8
+2,Bouton façon Moog 1 po cannelé,tige 1/4,CV LEVEL + RESPONSE,Small Bear / Synthesizers.com,
+1,Bouton façon Moog à pointeur 1-1/8 po,tige 1/4,FIXED CONTROL VOLTAGE,Small Bear / Synthesizers.com,
+4,Entretoise M3 femelle-femelle,35 mm,,Digi-Key / Amazon,ou 20 + 15 mm vissées ensemble
+8,Vis M3 x 6 noire,,,quincaillerie,4 côté façade (tête fraisée si possible) + 4 côté carte
+1,Fil multibrin 24 AWG,~2 m,,Digi-Key / Tayda,2 couleurs (signal / masse)
+10,Option : embase Molex KK 254,7 x 2 broches + 3 x 3 broches,J2 à J11,Digi-Key / Tayda,sinon souder les fils directement dans les trous
+4,Vis de façade #6-32 x 1/2 (boîtier rack/Box) ou vis à bois #6 x 1/2,,,quincaillerie,

@@ -34,3 +34,12 @@ Standards communs : alimentation Eurorack 10 broches (−12 V = bande rouge), ja
 - **VCO** : dossier `VCO/FABRICATION` (ou `VCO/OCTAVIO-VCO-FABRICATION.zip`) : Gerbers de la carte 4 couches routée et de la façade aluminium, fichiers d'assemblage JLCPCB, liste d'achat (jacks, pots, boutons, câble) et guide pas à pas.
 - `outils/` : les scripts qui produisent ces fichiers (export Freerouting, Gerbers, vérification des liaisons et des écartements).
 - `outils/generateur/` : le générateur commun des nouveaux modules (`python3 genmod.py rev|sh|ring`, puis `previewmod.py`, `scenemod.py`, `checkmod.py`).
+
+## Format 5U / MU (dotcom) — à souder soi-même
+Versions 5U des modules : façade 1 MU (2,125" × 8,75"), ±15 V par le connecteur dotcom 6 broches, jacks 1/4", **pièces 100 % traversantes**, pots et jacks sur la façade reliés par fils.
+
+| Dossier | Module | État |
+|---|---|---|
+| 5U/VCA | 902 VCA 5U (rev 5U-0.1), même circuit que le VCA Eurorack rev 0.7, valeurs recalculées pour ±15 V | carte routée (vérifiée), façade, Gerbers, liste d'achat, guide de montage |
+
+Outils : `outils/5U/` (pièces, placement, routage Freerouting 2 couches, façade). `outils/gerber.py` accepte maintenant le texte tourné.

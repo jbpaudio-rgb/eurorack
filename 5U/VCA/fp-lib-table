@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "octavio_5u")(type "KiCad")(uri "${KIPRJMOD}/octavio_5u.pretty")(options "")(descr "ocTavio 5U through-hole"))
+)

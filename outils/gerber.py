@@ -78,7 +78,7 @@ class Gerber:
         open(path, "w").write("\n".join(hdr + self.body + ["M02*"]) + "\n")
 
 # ------------------------------------------------------------------ text as filled outlines
-def text(g, t, x, y, size, mirror=False, just="center"):
+def text(g, t, x, y, size, mirror=False, just="center", ang=0.0):
     em = size / 0.73
     tp = TextPath((0, 0), t, size=em, prop=FONT)
     bb = tp.get_extents()
@@ -99,7 +99,12 @@ def text(g, t, x, y, size, mirror=False, just="center"):
     outer = [p for p in polys if area(p) * sgn > 0]
     holes = [p for p in polys if area(p) * sgn < 0]
     def tf(p):
-        return [((-1 if mirror else 1) * (px + dx) + x, y - (py + dy)) for px, py in p]
+        ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+        out = []
+        for px, py in p:
+            u, v = (-1 if mirror else 1) * (px + dx), py + dy
+            out.append((x + u * ca - v * sa, y - (u * sa + v * ca)))
+        return out
     g.polarity("D")
     for p in outer:
         g.region(tf(p))
@@ -162,7 +167,7 @@ def load(path):
         a = kid(t, "at"); L = kid(t, "layer")[1]
         eff = kid(t, "effects"); font = kid(eff, "font"); size = float(kid(font, "size")[1])
         j = kid(eff, "justify") or []
-        texts.append(dict(t=t[1], x=float(a[1]), y=float(a[2]), layer=L, size=size, mirror="mirror" in j,
+        texts.append(dict(t=t[1], x=float(a[1]), y=float(a[2]), ang=float(a[3]) if len(a) > 3 else 0.0, layer=L, size=size, mirror="mirror" in j,
                           just="left" if "left" in j else ("right" if "right" in j else "center")))
     for l in kids(b, "gr_line"):
         s, e = kid(l, "start"), kid(l, "end")
@@ -262,7 +267,7 @@ def silk(M, L, oy, path, side):
                 g.line(a[0], a[1], b[0], b[1], w)
     for t in M["texts"]:
         if t["layer"] == L:
-            text(g, t["t"], t["x"], t["y"], t["size"], t["mirror"], t["just"])
+            text(g, t["t"], t["x"], t["y"], t["size"], t["mirror"], t["just"], t.get("ang", 0.0))
     g.write(path)
 
 def edge(M, oy, path):
