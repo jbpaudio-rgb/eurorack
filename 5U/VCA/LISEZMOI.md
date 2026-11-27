@@ -7,11 +7,12 @@ Il est adapté au format **MU / dotcom** (Synthesizers.com) :
 - jacks **6,35 mm (1/4")** ;
 - **toutes les pièces sont traversantes**.
 
-![façade](apercu-facade-5u.png) ![carte](apercu-carte-5u.png)
+![façade pliée](facade-tole/apercu-tole.png) ![façade](apercu-facade-5u.png) ![carte](apercu-carte-5u.png)
 
 ## Contenu
 - `octavio-902-vca-5u.kicad_pcb` : la carte 48 × 122 mm, 2 couches, **placée et routée**. Toutes les liaisons sont faites et les écartements sont vérifiés (pistes 0,4 mm, isolement 0,3 mm). Il y a un plan de masse des deux côtés.
-- `panel/` : la façade en PCB aluminium 1,6 mm (vernis noir, sérigraphie blanche, bandes argent).
+- `facade-tole/` : **la façade en tôle d'aluminium pliée, façon Moog / dotcom** (recommandée). Modèle 3D STEP + DXF de sérigraphie.
+- `panel/` : variante plate en PCB aluminium 1,6 mm (vernis noir, sérigraphie blanche, bandes argent), sans plis.
 - `FABRICATION/` : les Gerbers de la carte et de la façade, prêts à envoyer chez JLCPCB **sans assemblage**.
 - `octavio-902-vca-5u-ACHATS.csv` : la liste d'achat complète.
 - `octavio_5u.pretty` : les empreintes traversantes.
@@ -29,9 +30,15 @@ Il est adapté au format **MU / dotcom** (Synthesizers.com) :
 | Ampli-op | TL074/TL072 en SOIC | TL074CN / TL072CP en DIP sur supports |
 | Jacks, pots | sur la carte | **sur la façade, reliés par fils**, comme les modules dotcom |
 
-## Fabrication chez JLCPCB
-- **Carte** : `octavio-902-vca-5u-CARTE-gerbers.zip`, FR4 2 couches 1,6 mm, HASL. Ne pas cocher l'assemblage.
-- **Façade** : `octavio-902-vca-5u-FACADE-gerbers.zip`, PCB **aluminium** 1,6 mm, vernis **noir**, sérigraphie **blanche**, **HASL sans plomb**. Les bandes argent sont du cuivre à nu : en ENIG elles seraient dorées.
+## Fabrication
+- **Carte** (JLCPCB) : `octavio-902-vca-5u-CARTE-gerbers.zip`, FR4 2 couches 1,6 mm, HASL. Ne pas cocher l'assemblage.
+- **Façade pliée** (JLCCNC, service *Sheet Metal*) : `octavio-902-vca-5u-FACADE-TOLE-JLCCNC.zip`.
+  - Téléverser le **STEP** (le modèle 3D est obligatoire).
+  - Matériau : **aluminium 5052, 1,5 mm** (0,062", comme les dotcom).
+  - Finition : **anodisation noire** (ou peinture poudre noire) + **sérigraphie blanche**. Le **DXF** se dépose dans la section *Surface Treatment* : calque `SERIGRAPHIE_BLANC` pour la sérigraphie, calque `TROUS` pour les perçages.
+  - Forme : façade 53,8 × 222,25 mm. Les deux côtés sont pliés à 90° vers l'arrière, sur 12,7 mm de profondeur (rayon intérieur 1,25 mm). Les plis s'arrêtent à 10,5 mm du haut et du bas pour que la façade reste à plat sur les rails 3/8". Il y a de petites encoches de dégagement au bout des plis.
+  - Les côtés pliés seront noirs comme le reste. Pour avoir des bords argent comme sur certains Moog, il faut demander à JLCCNC de masquer les plis avant l'anodisation (note de commande, sans garantie).
+- **Variante plate** (JLCPCB) : `octavio-902-vca-5u-FACADE-PCB-plate-gerbers.zip`. PCB **aluminium** 1,6 mm, vernis **noir**, sérigraphie **blanche**, **HASL sans plomb** (sinon les bandes argent seraient dorées).
 
 ## Montage (ordre conseillé : du plus bas au plus haut)
 1. **Apparier les transistors.** Mesure le Vbe de chaque BC547C au multimètre en mode diode (base → émetteur), tous à la même température. Garde deux paires à **±1 mV** près : Q1/Q2 (paire A) et Q3/Q4 (paire B). Les autres servent pour Q5.
@@ -51,7 +58,7 @@ Il est adapté au format **MU / dotcom** (Synthesizers.com) :
   - FIXED CV = 100k B
   - CV LEVEL = 10k B
   - RESPONSE = 10k B (1 = LIN, 3 = EXP)
-- La carte se fixe derrière la façade avec **4 entretoises M3 de 35 mm** (trous déjà percés dans la façade). Le côté soudure fait face à la façade.
+- La carte (48 mm de large) passe entre les deux plis (51 mm à l'intérieur). Elle se fixe derrière la façade avec **4 entretoises M3 de 35 mm** (trous déjà percés dans la façade). Le côté soudure fait face à la façade.
 
 ## Réglages (une fois, comme sur l'Eurorack)
 1. Rien de branché, FIXED CV à 0 : règle **RV2 (OFFSET)** pour avoir 0 V sur OUT +.

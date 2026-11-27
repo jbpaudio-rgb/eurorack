@@ -80,7 +80,7 @@ for i, a in enumerate(ang):
     t = math.radians(a); r = 18.8
     text(str(i), CX + r * math.sin(t), K_FIX - r * math.cos(t), 1.0 * S)
 # signal frame
-line(BAND + 0.6, FR1, W - BAND - 0.6, FR1, 0.5); line(BAND + 0.6, FR2, W - BAND - 0.6, FR2, 0.5); line(CX, FR1, CX, FR2, 0.5)
+line(4.0, FR1, W - 4.0, FR1, 0.5); line(4.0, FR2, W - 4.0, FR2, 0.5); line(CX, FR1, CX, FR2, 0.5)
 text("SIGNAL  INPUTS", CX - JX, 130.3, 0.775 * S); text("SIGNAL  OUTPUTS", CX + JX, 130.3, 0.775 * S)
 JACKS = {"IN 1": (CX - JX, J_IN1), "IN 2": (CX - JX, J_IN2), "OUT +": (CX + JX, J_IN1), "OUT -": (CX + JX, J_IN2),
          "CV 1": (CX - JX, J_CV12), "CV 2": (CX + JX, J_CV12), "CV 3": (CX, J_CV3)}

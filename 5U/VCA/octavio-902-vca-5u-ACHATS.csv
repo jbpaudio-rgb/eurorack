@@ -1,6 +1,6 @@
 Qté,Pièce,Valeur / modèle,Repères sur la carte,Où l'acheter,Note
 1,Carte PCB 48 x 122 mm 2 couches,FABRICATION/octavio-902-vca-5u-CARTE-gerbers.zip,,JLCPCB (sans assemblage),FR4 1.6 mm ; HASL ; couleur au choix
-1,Façade 1 MU 53.975 x 222.25 mm,FABRICATION/octavio-902-vca-5u-FACADE-gerbers.zip,,JLCPCB (PCB aluminium 1.6 mm),vernis noir + sérigraphie blanche + HASL sans plomb (bandes argent)
+1,Façade 1 MU pliée façon Moog/dotcom,FABRICATION/octavio-902-vca-5u-FACADE-TOLE-JLCCNC.zip,,JLCCNC (Sheet Metal),alu 5052 1.5 mm ; anodisé noir + sérigraphie blanche ; côtés pliés 12.7 mm (variante plate : FACADE-PCB-plate chez JLCPCB)
 10,Résistance 1/4 W 1 % film métal,100k,R2 R3 R4 R5 R6 R9 R10 R36 R38 R39,Digi-Key / Mouser / Tayda,
 6,Résistance 1/4 W 1 %,1k,R12 R13 R20 R21 R40 R41,Digi-Key / Mouser / Tayda,
 5,Résistance 1/4 W 1 %,10k,R8 R14 R16 R23 R37,Digi-Key / Mouser / Tayda,
