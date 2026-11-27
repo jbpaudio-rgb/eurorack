@@ -1,0 +1,39 @@
+Manufacturer Part Number,Manufacturer,Quantity,Customer Reference,Description
+MFR-25FBF52-100K,Yageo,12,R2 R3 R4 R5 R6 R9 R10 R36 R38 R39,Résistance 100k 1/4 W 1 % film métal
+MFR-25FBF52-1K,Yageo,10,R12 R13 R20 R21 R40 R41,Résistance 1k 1/4 W 1 % film métal
+MFR-25FBF52-10K,Yageo,10,R8 R14 R16 R23 R37,Résistance 10k 1/4 W 1 % film métal
+MFR-25FBF52-47K,Yageo,10,R26 R27 R31 R33,Résistance 47k 1/4 W 1 % film métal
+MFR-25FBF52-4K7,Yageo,10,R28 R29,Résistance 4k7 1/4 W 1 % film métal
+MFR-25FBF52-200R,Yageo,10,R24 R25,Résistance 200 1/4 W 1 % film métal
+MFR-25FBF52-150K,Yageo,10,R1,Résistance 150k 1/4 W 1 % film métal
+MFR-25FBF52-20K,Yageo,10,R7,Résistance 20k 1/4 W 1 % film métal
+MFR-25FBF52-16K5,Yageo,10,R11,Résistance 16k5 1/4 W 1 % film métal
+MFR-25FBF52-29K4,Yageo,10,R15,Résistance 29k4 1/4 W 1 % film métal
+MFR-25FBF52-2K4,Yageo,10,R17,Résistance 2k4 1/4 W 1 % film métal
+MFR-25FBF52-100R,Yageo,10,R18,Résistance 100 1/4 W 1 % film métal
+MFR-25FBF52-59K,Yageo,10,R19,Résistance 59k 1/4 W 1 % film métal
+MFR-25FBF52-21K5,Yageo,10,R22,Résistance 21k5 1/4 W 1 % film métal
+MFR-25FBF52-470K,Yageo,10,R30,Résistance 470k 1/4 W 1 % film métal
+MFR-25FBF52-133K,Yageo,10,R32,Résistance 133k 1/4 W 1 % film métal
+MFR-25FBF52-140K,Yageo,10,R34,Résistance 140k 1/4 W 1 % film métal
+MFR-25FBF52-49K9,Yageo,10,R35,Résistance 49k9 1/4 W 1 % film métal
+FG28X7R1H104KNT06,TDK,10,C3-C8,"100 nF 50 V X7R, pas 5 mm"
+FG28C0G1H101JNT06,TDK,5,C10 C11,"100 pF C0G, pas 5 mm"
+FG28C0G1H470JNT06,TDK,3,C9,"47 pF C0G, pas 5 mm"
+FG28C0G1H220JNT06,TDK,3,C13,"22 pF C0G, pas 5 mm"
+EEU-FR1V100,Panasonic,4,C1 C2,10 uF 35 V radial 5 mm
+EEU-FR1E220,Panasonic,2,C12,22 uF 25 V radial 5 mm
+TL074CN,Texas Instruments,2,U1 U2,TL074 DIP-14
+TL072CP,Texas Instruments,1,U3,TL072 DIP-8
+110-44-314-41-001000,Mill-Max,2,U1 U2,Support DIP-14
+110-44-308-41-001000,Mill-Max,1,U3,Support DIP-8
+BC547CTA,onsemi,20,Q1-Q5,BC547C TO-92 (20 pour apparier 2 paires)
+1N4148TR,onsemi,5,D3 D4 D5,1N4148
+"BZX79-C8V2,133",Nexperia,4,D6 D7,"Zener 8,2 V 0,5 W"
+1N5817RLG,onsemi,4,D1 D2,Schottky 1N5817
+3362P-1-103LF,Bourns,1,RV1,Trimmer 10k CV REJECT
+3362P-1-203LF,Bourns,1,RV2,Trimmer 20k OFFSET
+640456-6,TE Connectivity,1,J1,Connecteur dotcom MTA-100 6 broches (retirer broche 2)
+112AX,Switchcraft,7,Jacks,Jack 1/4 mono avec coupure
+22-27-2021,Molex,7,J2-J8,Option : embase KK 2 broches
+22-27-2031,Molex,3,J9-J11,Option : embase KK 3 broches
