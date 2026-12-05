@@ -19,6 +19,7 @@ Modules Eurorack inspirés du Moog modulaire (façades alu noir, lettrage blanc,
 | SPRINGREVERB | Réverbe à ressort, 10 HP (rev 0.1), pour cuve Accutronics 4FB3C1B : DRIVE avec LED PEAK, TONE, MIX commandé en tension (MIX CV avec atténuateur, fondu par 2 OTA LM13700), boucle SEND / RETURN, sortie WET | schéma + façade prêts ; carte placée, à router |
 | SHLAG | S&H / LAG, 8 HP (rev 0.1), analogique : S&H / T&H avec bruit et horloge RATE internes (normalisés), sorties NOISE, CLOCK, GATE aléatoire, LAG à RISE et FALL séparés (entrée = S&H par défaut) | schéma + façade prêts ; carte placée, à router |
 | RINGMOD | Modulateur en anneau, 8 HP (rev 0.1), MC1496 couplé en continu : niveaux X et Y (Y haut = son plus dur), MIX DRY → RING, sorties RING et OUT, Y vide = +5 V (devient un VCA) | schéma + façade prêts ; carte placée, à router |
+| STEREOREVERB | STEREO REVERB : réverbe stéréo numérique, 20 HP (rev 0.1), d'après la réverbe du Mutable Instruments Beads (code MIT), Raspberry Pi Pico 2 + PCM1808 / PCM5102A : SIZE, DECAY, PRE-DELAY (libre ou sur CLOCK), MIX, DAMP, LOW CUT, DIFFUSION, WIDTH, MOD RATE, MOD DEPTH, modèles HALL / PLATE / ROOM / BEADS, FREEZE (bouton + porte), 8 entrées CV, IN L / IN R (R normalisée sur L), OUT L / OUT R | schéma + façade + firmware prêts (moteur testé sur ordinateur) ; carte placée, à router |
 
 Standards communs : alimentation Eurorack 10 broches (−12 V = bande rouge), jacks Thonkiconn, pots 9 mm, façades PCB aluminium 1,6 mm (vernis noir, sérigraphie blanche, HASL sans plomb), montage JLCPCB.
 
@@ -33,4 +34,4 @@ Standards communs : alimentation Eurorack 10 broches (−12 V = bande rouge), ja
 ## Fabrication
 - **VCO** : dossier `VCO/FABRICATION` (ou `VCO/OCTAVIO-VCO-FABRICATION.zip`) : Gerbers de la carte 4 couches routée et de la façade aluminium, fichiers d'assemblage JLCPCB, liste d'achat (jacks, pots, boutons, câble) et guide pas à pas.
 - `outils/` : les scripts qui produisent ces fichiers (export Freerouting, Gerbers, vérification des liaisons et des écartements).
-- `outils/generateur/` : le générateur commun des nouveaux modules (`python3 genmod.py rev|sh|ring`, puis `previewmod.py`, `scenemod.py`, `checkmod.py`).
+- `outils/generateur/` : le générateur commun des nouveaux modules (`python3 genmod.py rev|sh|ring|stereo`, puis `previewmod.py`, `scenemod.py`, `checkmod.py`).

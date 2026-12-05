@@ -137,6 +137,8 @@ def place_j1():
                 back_keep.append(bb); front_keep.extend(pads)
                 return
     raise RuntimeError("no place for J1")
+if "A1" in parts and getattr(M, "PLACE_PICO", False):
+    place_pico()
 place_j1()
 order = ICS + ["D1", "D2", "C1", "C2"]
 for _, refs in BLOCKS:
@@ -335,6 +337,11 @@ box("MCP4822", [("2", "~CS"), ("3", "SCK"), ("4", "SDI"), ("5", "~LDAC")], [("8"
 box("TACT", [("1", "1"), ("2", "2")], [("3", "3"), ("4", "4")], 7.62, True)
 box("BAT54S", [("1", "A1"), ("2", "K2")], [("3", "COM")], 7.62, True)
 box("MC1496", [("1", "SIG+"), ("4", "SIG-"), ("8", "CAR+"), ("10", "CAR-"), ("2", "GADJ"), ("3", "GADJ"), ("5", "BIAS")], [("6", "OUT+"), ("12", "OUT-"), ("14", "V-")], 10.16, True)
+box("PCM1808", [("13", "VINL"), ("14", "VINR"), ("1", "VREF"), ("6", "SCKI"), ("10", "MD0"), ("11", "MD1"), ("12", "FMT")],
+    [("9", "DOUT"), ("8", "BCK"), ("7", "LRCK"), ("3", "VCC"), ("4", "VDD"), ("2", "AGND"), ("5", "DGND")], 12.7, True)
+box("PCM5102A", [("14", "DIN"), ("13", "BCK"), ("15", "LRCK"), ("12", "SCK"), ("17", "XSMT"), ("11", "FLT"), ("10", "DEMP"), ("16", "FMT"), ("2", "CAPP"), ("4", "CAPM")],
+    [("6", "OUTL"), ("7", "OUTR"), ("5", "VNEG"), ("18", "LDOO"), ("8", "AVDD"), ("1", "CPVDD"), ("20", "DVDD"), ("9", "AGND"), ("3", "CPGND"), ("19", "DGND")], 12.7, True)
+box("OSC", [("1", "OE"), ("4", "VDD")], [("3", "OUT"), ("2", "GND")], 7.62, True)
 box("CONN2", [("1", "1"), ("2", "2")], [], 7.62, True)
 box("DUALPNP", [("2", "B1"), ("5", "B2")], [("6", "C1"), ("1", "E1"), ("3", "C2"), ("4", "E2")], 7.62, True)
 box("EURO10", [("1", "1"), ("3", "3"), ("5", "5"), ("7", "7"), ("9", "9")], [("2", "2"), ("4", "4"), ("6", "6"), ("8", "8"), ("10", "10")], 7.62, True)

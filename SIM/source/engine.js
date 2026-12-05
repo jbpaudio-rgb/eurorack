@@ -17,8 +17,90 @@ const OCT_TYPES = {
   shl: { ins: ['shin', 'trig', 'lagin'], outs: ['noise', 'clock', 'sh', 'gate', 'lag'] },
   ring: { ins: ['x', 'y'], outs: ['ring', 'out'] },
   rev: { ins: ['in', 'ret', 'mixcv'], outs: ['send', 'wet', 'out'] },
+  prl: { ins: ['inl', 'inr', 'size', 'decay', 'pre', 'damp', 'locut', 'diff', 'mod', 'mixcv', 'freeze', 'clock'], outs: ['outl', 'outr'] },
   sim: { ins: ['audio', 'scope'], outs: ['cv', 'gate'] },
 };
+
+// STEREO REVERB : JavaScript copy of firmware/octavio_stereoreverb/stereo_reverb.h (same numbers, same topology),
+// so the simulator sounds like the module. Digital 1.0 = 9.4 V at the inputs, 8.9 V at the outputs.
+const PRL_MODELS = [
+  { L: [241, 342, 510, 843, 3491, 4304, 7202, 4040, 3515, 10099], smin: 0.35, smax: 2.4, ki: [0.45, 0.75], kl: [0.45, 0.70], mod: [16, 60, 70], dmp: [1500, 18000], rt: [0.4, 30], early: 0, wg: 1.0 },
+  { L: [229, 173, 611, 447, 1084, 2903, 7182, 1464, 4284, 6801], smin: 0.30, smax: 2.0, ki: [0.55, 0.78], kl: [0.40, 0.72], mod: [12, 26, 26], dmp: [3000, 20000], rt: [0.3, 20], early: 0, wg: 1.0 },
+  { L: [107, 151, 227, 373, 1093, 1347, 2251, 1263, 1099, 3157], smin: 0.40, smax: 2.6, ki: [0.35, 0.70], kl: [0.30, 0.60], mod: [6, 18, 22], dmp: [1200, 16000], rt: [0.15, 6], early: 0.55, wg: 1.1 },
+  { L: [150, 214, 319, 527, 2182, 2690, 4501, 2525, 2197, 6312], smin: 0.25, smax: 3.0, ki: [0.50, 0.70], kl: [0.625, 0.625], mod: [10, 40, 50], dmp: [1000, 16000], rt: [0.3, 25], early: 0, wg: 1.0 },
+];
+const PRL_EMS = [4.3, 7.9, 11.7, 17.3, 23.9, 31.1], PRL_EL = [0.80, -0.10, 0.55, 0.30, -0.35, 0.22], PRL_ER = [-0.05, 0.75, 0.25, -0.40, 0.45, 0.30];
+const PRL_RATIOS = [0, 1 / 16, 1 / 8, 1 / 6, 1 / 4, 1 / 3, 1 / 2, 3 / 4, 1];
+const prlClip = x => { const a = Math.abs(x); if (a <= 0.75) return x; const y = 0.75 + 0.25 * Math.tanh((a - 0.75) * 4); return x < 0 ? -y : y; };
+const prlQ = x => { let v = Math.round(x * 32768); return (v > 32767 ? 32767 : v < -32768 ? -32768 : v) / 32768; };   // 16-bit storage, like the module
+class StereoReverbJS {
+  constructor(sr) { this.sr = sr; this.model = 0; this.pend = 0; this.fadingOut = false; this.fade = 1; this.ph = [0, 0.25]; this.lp = [0, 0]; this.hp = [0, 0];
+    this.sz = -1; this.pre = 1; this.g = 0; this.send = 0; this.dry = 1; this.wet = 0; this.md = 0; this.preBuf = new Float32Array(32768); this.pw = 0; this.alloc(); }
+  alloc() { const M = PRL_MODELS[this.model], sc = this.sr / 48000;
+    this.lines = M.L.map((l, i) => { const mod = i === 0 ? M.mod[0] * 2 : i === 6 ? M.mod[1] * 2 : i === 9 ? M.mod[2] * 2 : 0;
+      const n = Math.ceil((l * M.smax + mod * M.smax * 2) * sc) + 8; return { b: new Float32Array(n), n, w: 0 }; });
+    this.preBuf.fill(0); this.pw = 0; this.lp = [0, 0]; this.hp = [0, 0]; }
+  static rd(l, d) { let r = l.w - d; if (r < 0) r += l.n; return l.b[r]; }
+  static rdf(l, d) { const di = d | 0, f = d - di; const a = StereoReverbJS.rd(l, di), b = StereoReverbJS.rd(l, di + 1); return a + (b - a) * f; }
+  static wr(l, x) { l.b[l.w] = prlQ(x); if (++l.w >= l.n) l.w = 0; }
+  static ap(l, x, len, k) { const d = StereoReverbJS.rd(l, len | 0), v = x + k * d; StereoReverbJS.wr(l, v); return d - k * v; }
+  static apf(l, x, len, k) { const d = StereoReverbJS.rdf(l, len), v = x + k * d; StereoReverbJS.wr(l, v); return d - k * v; }
+  readPre(d) { const N = 32768, di = d | 0, f = d - di; let r = this.pw - di; if (r < 0) r += N; let r2 = r - 1; if (r2 < 0) r2 += N; const a = this.preBuf[r], b = this.preBuf[r2]; return a + (b - a) * f; }
+  // p : { size, decay, pre, damp, locut, diff, rate, depth, width, mix (0..1), freeze, clock (s, 0 = none), model }
+  ctrl(p, n) {
+    if (this.fadingOut && this.fade < 0.01) { this.model = this.pend; this.fadingOut = false; this.sz = -1; this.alloc(); }   // switch between blocks, like the firmware
+    if (p.model !== this.model && !this.fadingOut) { this.pend = p.model; this.fadingOut = true; }
+    const M = PRL_MODELS[this.model], sr = this.sr, sc = sr / 48000, c01 = x => x < 0 ? 0 : x > 1 ? 1 : x, ps = Math.pow;
+    const szT = M.smin * ps(M.smax / M.smin, c01(p.size)); if (this.sz < 0) this.sz = szT;
+    this.sz += 0.02 * (n / 32) * (szT - this.sz); const sz = this.sz;
+    const rt = M.rt[0] * ps(M.rt[1] / M.rt[0], c01(p.decay));
+    const half = (M.L[4] + M.L[5] + M.L[6] + M.L[7] + M.L[8] + M.L[9]) * 0.5 * sz;
+    let g = Math.min(0.995, ps(10, -3 * half / (rt * 48000)));
+    let klp = 1 - Math.exp(-2 * Math.PI * M.dmp[0] * ps(M.dmp[1] / M.dmp[0], c01(p.damp)) / sr);
+    let khp = 1 - Math.exp(-2 * Math.PI * 20 * ps(50, c01(p.locut)) / sr);
+    const d = c01(p.diff); this.kin = M.ki[0] + (M.ki[1] - M.ki[0]) * d; this.kl = M.kl[0] + (M.kl[1] - M.kl[0]) * d;
+    let send = 1; if (p.freeze) { g = 1; klp = 1; khp = 0; send = 0; }
+    this.klp = klp; this.khp = khp;
+    this.linc = 0.05 * ps(100, c01(p.rate)) / sr;
+    const depth = 2 * c01(p.depth) * sz;
+    let ms; if (p.clock > 0) { ms = p.clock * 1000 * PRL_RATIOS[Math.floor(c01(p.pre) * 8.999)]; while (ms > 500) ms *= 0.5; } else ms = 500 * c01(p.pre) * c01(p.pre);
+    this.preT = 1 + ms * 0.001 * sr;
+    const mx = c01(p.mix); const dryT = Math.cos(mx * Math.PI / 2), wetT = Math.sin(mx * Math.PI / 2) * M.wg;
+    this.side = 2 * c01(p.width);
+    this.Ls = M.L.map((l, i) => Math.min(l * sz * sc, this.lines[i].n - 3));
+    this.ers = sz * 0.001 * sr; this.M = M; this.msc = sc;
+    const k = 1 / n;
+    this.gi = (g - this.g) * k; this.si = (send - this.send) * k; this.di = (dryT - this.dry) * k; this.wi = (wetT - this.wet) * k; this.mi = (depth - this.md) * k;
+    this.fi = ((this.fadingOut ? 0 : 1) - this.fade) * k * Math.min(1, 0.25 * n / 32);
+  }
+  tick(inl, inr) {
+    const M = this.M, L = this.Ls, ln = this.lines, P = StereoReverbJS;
+    this.g += this.gi; this.send += this.si; this.dry += this.di; this.wet += this.wi; this.md += this.mi; this.fade += this.fi;
+    this.pre += 0.0005 * (this.preT - this.pre);
+    this.ph[0] += this.linc; if (this.ph[0] >= 1) this.ph[0] -= 1;
+    this.ph[1] += this.linc * 0.6; if (this.ph[1] >= 1) this.ph[1] -= 1;
+    const l1 = Math.sin(2 * Math.PI * this.ph[0]), l2 = Math.sin(2 * Math.PI * this.ph[1]);
+    const mid = (inl + inr) * 0.5 * this.send, side = (inl - inr) * 0.5 * this.send;
+    this.preBuf[this.pw] = prlQ(mid);
+    const pd = this.pre; let x = this.readPre(pd);
+    let el = 0, er = 0;
+    if (M.early > 0) { for (let t = 0; t < 6; t++) { const e = this.readPre(Math.min(32766, pd + PRL_EMS[t] * this.ers)); el += e * PRL_EL[t]; er += e * PRL_ER[t]; } el *= M.early; er *= M.early; }
+    if (++this.pw >= 32768) this.pw = 0;
+    const mm = this.md * this.msc;
+    x *= 0.5;
+    x = P.apf(ln[0], x, L[0] - 1 + M.mod[0] * mm * 0.5 * (1 + l1), this.kin);
+    x = P.ap(ln[1], x, L[1], this.kin); x = P.ap(ln[2], x, L[2], this.kin); x = P.ap(ln[3], x, L[3], this.kin);
+    let a = x + side * 0.5 + this.g * P.rdf(ln[9], L[9] + M.mod[2] * mm * l2);
+    a = prlClip(a); this.lp[0] += this.klp * (a - this.lp[0]); a = this.lp[0]; this.hp[0] += this.khp * (a - this.hp[0]); a -= this.hp[0];
+    a = P.ap(ln[4], a, L[4], -this.kl); a = P.ap(ln[5], a, L[5], this.kl); P.wr(ln[6], a);
+    let b = x - side * 0.5 + this.g * P.rdf(ln[6], L[6] + M.mod[1] * mm * l1);
+    b = prlClip(b); this.lp[1] += this.klp * (b - this.lp[1]); b = this.lp[1]; this.hp[1] += this.khp * (b - this.hp[1]); b -= this.hp[1];
+    b = P.ap(ln[7], b, L[7], this.kl); b = P.ap(ln[8], b, L[8], -this.kl); P.wr(ln[9], b);
+    const wl = a + el, wr = b + er, wm = (wl + wr) * 0.5, ws = (wl - wr) * 0.5 * this.side, wg = this.wet * this.fade * 1.6;
+    this.ol = prlClip(inl * this.dry + (wm + ws) * wg); this.or = prlClip(inr * this.dry + (wm - ws) * wg);
+    if (this.fade < 0) { this.fade = 0; this.fi = 0; }
+  }
+}
 class OctavioEngine {
   constructor(sr) {
     this.sr = sr; this.P = {}; this.mods = new Map(); this.list = []; this.cabs = []; this.rawCab = [];
@@ -67,6 +149,7 @@ class OctavioEngine {
     else if (m.type === 'rev') { // spring tank : 3 springs = delay line + dispersion allpass chain + damping, inside a feedback loop
       const sr = this.sr; s.sp = [0.0371, 0.0433, 0.0517].map((d, k) => ({ buf: new Float32Array(Math.ceil(d * sr) + 2), w: 0, len: Math.round(d * sr), ap: new Float32Array(24), lp: 0, mod: k * 2.1 }));
       s.hp = 0; s.hpx = 0; s.lpIn = 0; s.tone = 0; s.pk = 0; s.t = 0; }
+    else if (m.type === 'prl') { s.r = new StereoReverbJS(this.sr); s.clkHi = false; s.last = -1; s.per = 0; s.t = 0; s.fz = 0; }
     else if (m.type === 'sim') { s.seqPh = 0; s.step = 0; s.lastCv = 0; s.scope = new Float32Array(2048); }
   }
   resolve() {
@@ -122,6 +205,8 @@ class OctavioEngine {
         const A = x => (Math.pow(10, 2 * x) - 1) / 99, fc = 1500 + 9000 * g('tone', .5) * g('tone', .5);
         return { gd: (4.7 + 100 * A(g('drive', .5))) / 22, kt: 1 - Math.exp(-2 * Math.PI * fc / sr), mw: (2 * g('mix', .35) - 1) * 12, cva: g('cv', 0),
                  kd: 1 - Math.exp(-2 * Math.PI * 4200 / sr), kh: Math.exp(-2 * Math.PI * 120 / sr), ki: 1 - Math.exp(-2 * Math.PI * 5000 / sr) }; }
+      if (t === 'prl') { const g = (q, d) => { const v = P[m.id + '.' + q]; return v === undefined ? d : v; };
+        return { k: ['size', 'decay', 'pre', 'damp', 'locut', 'diff', 'depth', 'mix'].map((q, i) => g(q, [.5, .5, .2, .6, .1, .7, .3, .5][i])), rate: g('rate', .3), width: g('width', .5), model: g('model', 0), fb: g('freeze', 0) }; }
       if (t === 'sim') { const bpm = 50 + 190 * p('tempo'), on = P[m.id + '.seq']; return { on: on === undefined ? 1 : on, v: p('volume'), step: 60 / bpm / 2 }; }
       return {};
     });
@@ -366,6 +451,19 @@ class OctavioEngine {
             const a = Math.abs(drv) / 6; if (a > s.pk) s.pk = a;
             break;
           }
+          case 'prl': { // STEREO REVERB : knobs + CV (+5 V = full knob travel) -> reverb engine, controls once per block
+            if (i === 0) { const c = (q, v) => k.k[q] + (m.pat[2 + q] ? v * 0.2 : 0);
+              const fz = (k.fb ? 1 : 0) ^ (I[10] > 1.5 ? 1 : 0); s.fz = fz;
+              const clk = s.per > 0 && s.t - s.last < 2.5 * s.per ? s.per / sr : 0;
+              s.r.ctrl({ size: c(0, I[2]), decay: c(1, I[3]), pre: c(2, I[4]), damp: c(3, I[5]), locut: c(4, I[6]), diff: c(5, I[7]), depth: c(6, I[8]), mix: c(7, I[9]),
+                         rate: k.rate, width: k.width, model: k.model, freeze: fz, clock: clk }, n); }
+            s.t++;
+            if (I[11] > 1.5 && !s.clkHi) { s.clkHi = true; if (s.last >= 0) { const d = s.t - s.last; if (d > 0.02 * sr && d < 4 * sr) s.per = d; } s.last = s.t; } else if (I[11] < 1) s.clkHi = false;
+            const il = I[0] / 9.4, ir = (m.pat[1] ? I[1] : I[0]) / 9.4;   // IN R normalled to IN L
+            s.r.tick(cl(il, -1, 1), cl(ir, -1, 1));
+            O[0] = s.r.ol * 8.9; O[1] = s.r.or * 8.9;
+            break;
+          }
           case 'sim': { // sequencer / keyboard, speakers, scope
             let cv, gate;
             if (this.key !== null) { cv = (this.key - 60) / 12; gate = 5; s.lastCv = cv; }
@@ -394,6 +492,7 @@ class OctavioEngine {
             else if (m.type === 'shl') { r.leds[m.id + '.lc'] = m.s.lc / 11; r.leds[m.id + '.ll'] = m.s.ll / 5; m.s.lc = m.s.ll = 0; }
             else if (m.type === 'ring') { r.leds[m.id + '.led'] = m.s.led; m.s.led = 0; }
             else if (m.type === 'rev') { r.leds[m.id + '.led'] = m.s.pk; m.s.pk = 0; }
+            else if (m.type === 'prl') { const cb = m.s.per > 0 && m.s.t - m.s.last < 0.03 * this.sr; r.leds[m.id + '.fled'] = m.s.fz || cb ? 1 : 0; }
             else if (m.type === 'lfo') { for (let c = 0; c < 4; c++) r.leds[m.id + '.l' + (c + 1)] = m.s.led[c]; r.leds[m.id + '.lc'] = m.s.t < m.s.ledc ? 1 : 0; }
             else if (m.type === 'stg') { r.stg = r.stg || {}; r.stg[m.id] = { stage: m.s.stage, run: m.s.run }; }
           }
