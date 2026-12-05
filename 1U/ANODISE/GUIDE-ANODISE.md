@@ -33,4 +33,6 @@ Même façon que l'option 2a ou 2b, mais avec *laser marking / laser engraving* 
 - Pour comparer à bas prix : commander d'abord seulement le DUAL VCA dans chaque version.
 
 ## Commande rapide JLC (le plus noir)
-Le dossier `JLC-UV/` contient, pour chaque façade, un zip prêt à déposer (`.step` + `.dxf` + plan en anglais) et les deux PDF à ajouter dans *Surface Treatment* : `-impression.pdf` (UV blanc) et `-laser-bandes.pdf` (laser).
+Le dossier `JLC-UV/` contient, pour chaque façade, un zip prêt à déposer (`.step` + `.dxf` + plan en anglais) et les dessins de finition. JLC n'accepte que des DXF/DWG pour ces dessins :
+- `-UV-et-laser.dxf` : tout en un (calque UV_PRINT_WHITE pour l'impression blanche, calque LASER_REMOVE_ANODIZING pour les bandes, contour de référence en rouge). C'est celui à mettre sous *UV Printing* → *Drawing Required*.
+- `-impression-UV.dxf` et `-laser-bandes.dxf` : les mêmes, séparés, si JLC permet d'ajouter le *Laser marking* comme deuxième finition.

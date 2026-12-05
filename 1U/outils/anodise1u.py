@@ -187,3 +187,51 @@ if __name__ == "__main__":
         plan(m, os.path.join(d, base + "-plan-UV.pdf"), "impression")
         plan(m, os.path.join(d, base + "-plan-LASER.pdf"), "gravure")
         print(m["key"], "ok")
+
+# ------------------------------------------------------------------ DXF d'impression / laser (JLC n'accepte que DXF/DWG)
+def _stroke_poly(p0, p1, w):
+    (x0, y0), (x1, y1) = p0, p1; L = math.hypot(x1 - x0, y1 - y0) or 1e-9
+    nx, ny = -(y1 - y0) / L * w / 2, (x1 - x0) / L * w / 2
+    return [(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)]
+
+def art_dxf(m, path, with_print=True, with_strips=True):
+    doc = ezdxf.new("R2010", setup=True); doc.units = ezdxf.units.MM; msp = doc.modelspace()
+    doc.layers.add("OUTLINE_REFERENCE_DO_NOT_PRINT", color=1)
+    doc.layers.add("UV_PRINT_WHITE", color=7)
+    doc.layers.add("LASER_REMOVE_ANODIZING", color=5)
+    Y = lambda y: H1U - y
+    W = m["W"]
+    ref = {"layer": "OUTLINE_REFERENCE_DO_NOT_PRINT"}
+    msp.add_lwpolyline([(0, 0), (W, 0), (W, H1U), (0, H1U)], close=True, dxfattribs=ref)
+    for h in holes(m):
+        if h[0] == "circle": msp.add_circle((h[1], Y(h[2])), h[3] / 2, dxfattribs=ref)
+        elif h[0] == "slot":
+            _, x, y, w, hh = h; r = hh / 2; a = w / 2 - r; yy = Y(y)
+            msp.add_lwpolyline([(x - a, yy - r, 0), (x + a, yy - r, 1), (x + a, yy + r, 0), (x - a, yy + r, 1)], format="xyb", close=True, dxfattribs=ref)
+        else:
+            _, cx, cy, w, hh = h; msp.add_lwpolyline([(cx-w/2, Y(cy)-hh/2), (cx+w/2, Y(cy)-hh/2), (cx+w/2, Y(cy)+hh/2), (cx-w/2, Y(cy)+hh/2)], close=True, dxfattribs=ref)
+    A, strips = artwork(m)
+    def hatch(polys, layer):
+        hz = msp.add_hatch(color=7 if layer == "UV_PRINT_WHITE" else 5, dxfattribs={"layer": layer})
+        hz.set_solid_fill(color=7 if layer == "UV_PRINT_WHITE" else 5); hz.dxf.hatch_style = 0   # normal : les contours intérieurs (trous des lettres) restent vides
+        for poly in polys:
+            pts = [(x, Y(y)) for x, y in poly]
+            if len(pts) >= 3:
+                hz.paths.add_polyline_path(pts, is_closed=True)
+    if with_print:
+        for p, kind in A:
+            if kind == "fill":
+                hatch([pl[:-1] if len(pl) > 1 and tuple(pl[0]) == tuple(pl[-1]) else pl for pl in p.to_polygons(closed_only=True)], "UV_PRINT_WHITE")
+            else:
+                v = p.vertices
+                hatch([_stroke_poly(v[i], v[i + 1], kind[1]) for i in range(len(v) - 1)], "UV_PRINT_WHITE")
+    if with_strips:
+        hatch([s.vertices[:-1] for s in strips], "LASER_REMOVE_ANODIZING")
+    doc.saveas(path)
+
+if __name__ == "__main__":
+    for m in MODS:
+        base = f"octavio-1u-{m['key'].lower()}"; d = os.path.join(OUT, m["key"])
+        art_dxf(m, os.path.join(d, base + "-impression-UV.dxf"), True, False)
+        art_dxf(m, os.path.join(d, base + "-laser-bandes.dxf"), False, True)
+        art_dxf(m, os.path.join(d, base + "-UV-et-laser.dxf"), True, True)
