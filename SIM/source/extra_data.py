@@ -1,4 +1,5 @@
-# STEREO REVERB block for the simulator data (same layout as outils/generateur/partsstereo.py).
+# Added to the simulator after the original build_data.py : STEREO REVERB (layout from outils/generateur/partsstereo.py)
+# and one title size (2.4 mm) on every panel. BRASS was added to the page data by its own session.
 import json, re
 W = '/home/claude/work/'
 def silk_lines(fn):
@@ -30,10 +31,16 @@ def stereoreverb():
     for i, (jid, d) in enumerate([('mixcv', 'in'), ('freeze', 'in'), ('clock', 'in'), ('inl', 'in'), ('inr', 'in'), ('outl', 'out'), ('outr', 'out')]):
         ctl.append(J(jid, JX[i], JY[1], d))
     return dict(id='prl', name='STEREO REVERB', w=101.3, **p, ctl=ctl)
+TITLE = 2.4
+def titles(mods):
+    for m in mods:
+        c = [t for t in m['text'] if t[2] < 9]
+        if c: max(c, key=lambda t: t[3])[3] = TITLE
 if __name__ == '__main__':
     D = json.load(open(W + 'sim/data_base.json'))
     D['modules'] = [m for m in D['modules'] if m['id'] != 'prl']
     D['modules'].insert(len(D['modules']) - 1, stereoreverb())
+    titles(D['modules'])
     if 'prl' not in D['layout'][2]: D['layout'][2].append('prl')
     # the spring reverb now feeds the STEREO REVERB, which feeds the speaker and the scope
     D['patch'] = [c for c in D['patch'] if not (c[0] == 'rev' and c[2] == 'sim')]

@@ -447,7 +447,7 @@
   (gr_rect (start 100.3 100.3) (end 101.6 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "34a6451b-871f-4705-82f2-9d5f93215e1c"))
   (gr_rect (start 250.5 100.3) (end 251.8 228.2) (stroke (width 0)) (fill solid) (layer "F.Cu") (uuid "a5ca1a65-6145-4113-9b5f-0ddf34111115"))
   (gr_rect (start 250.5 100.3) (end 251.8 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "55ca3ea8-4b67-4507-8e72-cb0b5f52a894"))
-  (gr_text "STAGES" (at 176.05 103.4 0) (layer "F.SilkS") (uuid "867370d6-5f49-44d0-b74b-a2e224de78bc") (effects (font (size 3 3) (thickness 0.6))))
+  (gr_text "STAGES" (at 176.05 103.4 0) (layer "F.SilkS") (uuid "867370d6-5f49-44d0-b74b-a2e224de78bc") (effects (font (size 2.4 2.4) (thickness 0.48))))
   (gr_text "1" (at 153 109.6 0) (layer "F.SilkS") (uuid "a1ad855f-96e4-4320-8c92-5768164f8f4f") (effects (font (size 2 2) (thickness 0.4))))
   (gr_text "2" (at 165.6 109.6 0) (layer "F.SilkS") (uuid "34605358-740b-45d2-9169-de5cdcaa3965") (effects (font (size 2 2) (thickness 0.4))))
   (gr_text "3" (at 178.2 109.6 0) (layer "F.SilkS") (uuid "2758eb22-c438-498e-b540-1e64424ddfd2") (effects (font (size 2 2) (thickness 0.4))))

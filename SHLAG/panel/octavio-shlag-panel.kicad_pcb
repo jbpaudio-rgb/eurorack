@@ -112,7 +112,7 @@
   (gr_rect (start 100.3 100.3) (end 101.6 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "733e11ba-17ed-4c22-9204-1e4f6d305005"))
   (gr_rect (start 138.7 100.3) (end 140 228.2) (stroke (width 0)) (fill solid) (layer "F.Cu") (uuid "2aa568c4-acd9-4545-88b5-1ea61dc11023"))
   (gr_rect (start 138.7 100.3) (end 140 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "64041677-7a56-47d7-bb03-34ebc3331776"))
-  (gr_text "S&H / LAG" (at 120.15 103.4 0) (layer "F.SilkS") (uuid "c2b2504d-d3e4-402e-afac-9dc8b7dcaeb0") (effects (font (size 2 2) (thickness 0.4))))
+  (gr_text "S&H / LAG" (at 120.15 103.4 0) (layer "F.SilkS") (uuid "c2b2504d-d3e4-402e-afac-9dc8b7dcaeb0") (effects (font (size 2.4 2.4) (thickness 0.48))))
   (gr_text "SAMPLE & HOLD" (at 120.15 108.6 0) (layer "F.SilkS") (uuid "b79c15ef-9f0b-48cd-9fe2-93bff7807b3d") (effects (font (size 1.9 1.9) (thickness 0.38))))
   (gr_text "RATE" (at 113 112 0) (layer "F.SilkS") (uuid "4f8d0f35-3a21-49e3-bf65-09375881978c") (effects (font (size 1.6 1.6) (thickness 0.32))))
   (gr_text "0" (at 106.2118 129.8882 0) (layer "F.SilkS") (uuid "50fda10a-7b04-4c4b-b2d7-dd11e07371a6") (effects (font (size 1.4 1.4) (thickness 0.28))))

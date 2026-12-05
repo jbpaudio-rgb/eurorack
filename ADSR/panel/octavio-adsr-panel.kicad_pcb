@@ -82,7 +82,7 @@
   (gr_rect (start 100.3 100.3) (end 101.6 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "f3db8210-e0d9-4069-8d9b-25e531a6ba01"))
   (gr_rect (start 138.7 100.3) (end 140 228.2) (stroke (width 0)) (fill solid) (layer "F.Cu") (uuid "d224b824-0480-4b86-899e-c4231fdc0bef"))
   (gr_rect (start 138.7 100.3) (end 140 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "294316c5-f745-43ab-8434-42239889db40"))
-  (gr_text "ADSR" (at 120.15 103.4 0) (layer "F.SilkS") (uuid "83de18b5-bd40-4eac-a21f-5d6d7a6684ec") (effects (font (size 3 3) (thickness 0.6))))
+  (gr_text "ADSR" (at 120.15 103.4 0) (layer "F.SilkS") (uuid "83de18b5-bd40-4eac-a21f-5d6d7a6684ec") (effects (font (size 2.4 2.4) (thickness 0.48))))
   (gr_text "ATTACK" (at 120.15 109.8 0) (layer "F.SilkS") (uuid "eba981b5-da46-4afc-84c5-caaee900c636") (effects (font (size 1.9 1.9) (thickness 0.38))))
   (gr_text "0" (at 113.75 126.4 0) (layer "F.SilkS") (uuid "83e18eed-bcae-415f-a6e5-636307ca49ac") (effects (font (size 1.4 1.4) (thickness 0.28))))
   (gr_text "10" (at 126.75 126.4 0) (layer "F.SilkS") (uuid "9e16d3c1-e878-478e-ac22-0b25c24b28d3") (effects (font (size 1.4 1.4) (thickness 0.28))))

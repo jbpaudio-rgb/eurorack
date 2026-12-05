@@ -2,7 +2,7 @@ const DATA = __DATA__;
 const $ = s => document.querySelector(s);
 const PH = 128.5, MX = 1.2, MY = 4.5, HPMM = 5.08, ROWHP = 104, GAPY = 5;
 const ROWW = ROWHP * HPMM, TW = ROWW + 2 * MX, RH = PH + 2 * MY;
-const HP = { vco: 12, mix: 8, vcf: 10, vca: 6, ad: 6, adsr: 8, cx: 30, stg: 30, lfo: 12, nt: 10, att: 8, mult: 4, sim: 8, shl: 8, ring: 8, rev: 10, prl: 20 };
+const HP = { vco: 12, mix: 8, vcf: 10, vca: 6, ad: 6, adsr: 8, cx: 30, stg: 30, lfo: 12, nt: 10, att: 8, mult: 4, sim: 8, shl: 8, ring: 8, rev: 10, prl: 20, brass: 8 };
 const DESC = {
   vco: 'Oscillateur façon 921 : RANGE LO à 2′, 4 formes d’onde, FM, PWM, sync et sortie BLEND.',
   mix: 'Mixeur 4 entrées façon CP3, MASTER GAIN avec saturation douce, OUT et −OUT.',
@@ -18,6 +18,7 @@ const DESC = {
   lfo: 'LFOs (RP2040) : 4 LFO avec fondu SINE → SAW → SQUARE, FREE (0,02 à 25 Hz) ou CLOCKED (/16 à ×16 du CLOCK), entrée RESET.',
   shl: 'S&H / LAG : S&H / T&H (entrée = bruit, TRIG = horloge RATE par défaut), sorties NOISE, CLOCK, GATE aléatoire, LAG à RISE et FALL séparés (entrée = S&H par défaut).',
   ring: 'RING MOD : multiplicateur MC1496, niveaux X et Y (Y haut = son plus dur), MIX DRY → RING, Y vide = +5 V (le module devient un VCA).',
+  brass: 'BRASS : fuzz octave façon Maestro Brass Master : INPUT, DRIVE, BASS (son direct) et BRASS (octave + filtre cuivre), HARMONICS HIGH / LOW, BRASS 1 (formant aigu) / 2 (formant grave).',
   rev: 'SPRING REVERB : vraie cuve à ressorts, DRIVE avec LED PEAK, TONE, MIX commandé en tension (MIX CV), boucle SEND / RETURN, sortie WET.',
   prl: 'STEREO REVERB : réverbe stéréo d’après celle du Beads (même code que le firmware), modèles HALL / PLATE / ROOM / BEADS, SIZE, DECAY, PRE-DELAY (calé sur CLOCK si une horloge arrive), DAMP, LOW CUT, DIFFUSION, MOD, WIDTH, MIX, FREEZE (bouton + porte), 8 entrées CV. Le haut-parleur du simulateur est mono : OUT L seulement.',
   sim: 'Outil du simulateur : séquence, CV/GATE du clavier, sortie son et oscilloscope.',
@@ -413,7 +414,7 @@ function bindPanelDrag(g, id) {
 function setMove(on) { moveMode = on; svg.classList.toggle('move', on); $('#mvled').classList.toggle('on', on); build(); if (on) toast('Glisse un module pour le déplacer'); }
 $('#bMove').onclick = () => setMove(!moveMode);
 const lib = $('#lib'), libCards = $('#libCards');
-['vco', 'cx', 'mix', 'vcf', 'vca', 'ad', 'adsr', 'stg', 'lfo', 'nt', 'shl', 'att', 'mult', 'ring', 'rev', 'prl', 'sim'].forEach(t => {
+['vco', 'cx', 'mix', 'vcf', 'vca', 'ad', 'adsr', 'stg', 'lfo', 'nt', 'shl', 'att', 'mult', 'ring', 'rev', 'brass', 'prl', 'sim'].forEach(t => {
   const b = document.createElement('button'); b.className = 'mc';
   b.innerHTML = `<span class="t"><b>${TYPE[t].name}</b><u>${HP[t]} HP</u></span><p>${DESC[t]}</p>`;
   b.onclick = () => { lib.hidden = true; addModule(t); };
@@ -542,3 +543,4 @@ $('#zIn').onclick = () => { zoom = Math.min(3, zoom * 1.25); fit(); };
 $('#zOut').onclick = () => { zoom = Math.max(.25, zoom / 1.25); fit(); };
 window.addEventListener('resize', () => { fit(); buildKbd(); });
 buildKbd(); loadPatch();
+

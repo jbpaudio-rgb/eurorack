@@ -97,7 +97,7 @@
   (gr_rect (start 100.3 100.3) (end 101.6 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "3a4eaf20-3ee4-4fb9-9aee-ce97e9a2434a"))
   (gr_rect (start 148.9 100.3) (end 150.2 228.2) (stroke (width 0)) (fill solid) (layer "F.Cu") (uuid "b592bda9-86f4-49f1-a336-ff06296fbe87"))
   (gr_rect (start 148.9 100.3) (end 150.2 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "d902053a-7476-454c-a727-41bc0b75223a"))
-  (gr_text "REVERB" (at 125.25 103.4 0) (layer "F.SilkS") (uuid "556d53d0-926f-40cd-9286-8b4ae92eb08e") (effects (font (size 3 3) (thickness 0.6))))
+  (gr_text "REVERB" (at 125.25 103.4 0) (layer "F.SilkS") (uuid "556d53d0-926f-40cd-9286-8b4ae92eb08e") (effects (font (size 2.4 2.4) (thickness 0.48))))
   (gr_text "SPRING TANK" (at 125.25 107.2 0) (layer "F.SilkS") (uuid "dae7ffeb-4e49-4bf6-b1c1-ae890143fe2e") (effects (font (size 1.9 1.9) (thickness 0.38))))
   (gr_text "DRIVE" (at 112.6 111 0) (layer "F.SilkS") (uuid "7acedd2a-8d2b-40d6-bf81-8a6bc75f7739") (effects (font (size 1.6 1.6) (thickness 0.32))))
   (gr_text "TONE" (at 137.9 111 0) (layer "F.SilkS") (uuid "ecb5bc83-5b9f-4915-a234-8700167585df") (effects (font (size 1.6 1.6) (thickness 0.32))))

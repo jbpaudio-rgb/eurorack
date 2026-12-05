@@ -142,7 +142,7 @@
   (gr_rect (start 100.3 100.3) (end 101.6 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "909e7960-92da-4f5c-913a-7e1bd6c5b3e1"))
   (gr_rect (start 138.7 100.3) (end 140 228.2) (stroke (width 0)) (fill solid) (layer "F.Cu") (uuid "112ed1a2-16fe-4a77-991d-487780008274"))
   (gr_rect (start 138.7 100.3) (end 140 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "6fee625d-0ab9-4b7c-bf14-fdc8c5cd736f"))
-  (gr_text "ATT / INV" (at 120.15 103.4 0) (layer "F.SilkS") (uuid "22664efa-8291-4f1a-8fee-d49fdb27dd53") (effects (font (size 2.2 2.2) (thickness 0.44))))
+  (gr_text "ATT / INV" (at 120.15 103.4 0) (layer "F.SilkS") (uuid "22664efa-8291-4f1a-8fee-d49fdb27dd53") (effects (font (size 2.4 2.4) (thickness 0.48))))
   (gr_text "1" (at 103.2 114.5 0) (layer "F.SilkS") (uuid "c9ad42f7-6da9-4658-9d2a-7e47ed25c708") (effects (font (size 1.9 1.9) (thickness 0.38))))
   (gr_text "- / 0" (at 105.8 120.1 0) (layer "F.SilkS") (uuid "00c7e4ef-1308-4feb-97c7-00b855eab18b") (effects (font (size 1 1) (thickness 0.2))))
   (gr_text "+" (at 118.2 119.9 0) (layer "F.SilkS") (uuid "457cd520-054d-49bd-802d-fb9c68c4a03b") (effects (font (size 1.4 1.4) (thickness 0.28))))

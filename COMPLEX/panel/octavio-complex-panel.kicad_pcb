@@ -217,7 +217,7 @@
   (gr_rect (start 100.3 100.3) (end 101.6 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "dd7ab5a1-d411-4733-9a56-68396b7c4a88"))
   (gr_rect (start 250.5 100.3) (end 251.8 228.2) (stroke (width 0)) (fill solid) (layer "F.Cu") (uuid "12fa8a00-97e0-4973-a153-192d15d49424"))
   (gr_rect (start 250.5 100.3) (end 251.8 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "443c6e2d-1ddd-43c1-9529-1e2ea804d494"))
-  (gr_text "COMPLEX" (at 176.05 103.4 0) (layer "F.SilkS") (uuid "c126c898-5ed8-442b-aeea-d1ffa96d6adb") (effects (font (size 3 3) (thickness 0.6))))
+  (gr_text "COMPLEX" (at 176.05 103.4 0) (layer "F.SilkS") (uuid "c126c898-5ed8-442b-aeea-d1ffa96d6adb") (effects (font (size 2.4 2.4) (thickness 0.48))))
   (gr_text "MODULATION OSCILLATOR" (at 123.1 109.8 0) (layer "F.SilkS") (uuid "76e6a1ab-f85f-481f-85c0-7bb5f6d53723") (effects (font (size 1.6 1.6) (thickness 0.32))))
   (gr_text "MODULATION" (at 157 109.8 0) (layer "F.SilkS") (uuid "9da752ed-cc4c-4887-a769-0644dbe20398") (effects (font (size 1.6 1.6) (thickness 0.32))))
   (gr_text "COMPLEX OSCILLATOR" (at 191 109.8 0) (layer "F.SilkS") (uuid "03afb0a1-45c6-42a5-9e57-8d134abd0f08") (effects (font (size 1.6 1.6) (thickness 0.32))))

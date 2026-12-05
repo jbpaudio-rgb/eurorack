@@ -117,7 +117,7 @@
   (gr_rect (start 100.3 100.3) (end 101.6 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "52607e50-da0b-43f7-8735-5cffa184a9fe"))
   (gr_rect (start 148.9 100.3) (end 150.2 228.2) (stroke (width 0)) (fill solid) (layer "F.Cu") (uuid "f0161be5-9920-408d-906d-04a06f3581bb"))
   (gr_rect (start 148.9 100.3) (end 150.2 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "19cb1ef0-bcdb-48ee-8aee-dbf8f4170732"))
-  (gr_text "NOISE TOOLS" (at 125.25 103.4 0) (layer "F.SilkS") (uuid "90e21b22-5538-4758-a7de-3802ff468666") (effects (font (size 2.5 2.5) (thickness 0.5))))
+  (gr_text "NOISE TOOLS" (at 125.25 103.4 0) (layer "F.SilkS") (uuid "90e21b22-5538-4758-a7de-3802ff468666") (effects (font (size 2.4 2.4) (thickness 0.48))))
   (gr_text "PULSE" (at 112.6 109.8 0) (layer "F.SilkS") (uuid "3f6320ed-7a3f-414a-9ef3-6c3466f2d096") (effects (font (size 1.9 1.9) (thickness 0.38))))
   (gr_text "SLEW" (at 137.9 109.8 0) (layer "F.SilkS") (uuid "c2787ab3-5cdc-43ca-b9fa-b1884badd5c3") (effects (font (size 1.9 1.9) (thickness 0.38))))
   (gr_text "RATE" (at 112.6 112.9 0) (layer "F.SilkS") (uuid "5bcfb124-9bec-4b29-b109-fa28528f5a68") (effects (font (size 1.6 1.6) (thickness 0.32))))

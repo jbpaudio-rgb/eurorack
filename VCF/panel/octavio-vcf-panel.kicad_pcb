@@ -102,7 +102,7 @@
   (gr_rect (start 100.3 100.3) (end 101.6 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "72844deb-af99-49dc-8671-80efc390984e"))
   (gr_rect (start 148.9 100.3) (end 150.2 228.2) (stroke (width 0)) (fill solid) (layer "F.Cu") (uuid "092b1c93-560a-4d1a-88de-f5490adf01e2"))
   (gr_rect (start 148.9 100.3) (end 150.2 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "063be90e-8783-41ae-84e9-800de6b0789c"))
-  (gr_text "VCF" (at 125.25 103.4 0) (layer "F.SilkS") (uuid "2ec8e5cc-e133-47b4-a28d-c0170ddc6e25") (effects (font (size 3 3) (thickness 0.6))))
+  (gr_text "VCF" (at 125.25 103.4 0) (layer "F.SilkS") (uuid "2ec8e5cc-e133-47b4-a28d-c0170ddc6e25") (effects (font (size 2.4 2.4) (thickness 0.48))))
   (gr_text "BP" (at 125.25 109.7 0) (layer "F.SilkS") (uuid "057948a3-fc94-483d-9f1f-a998a5c3bfec") (effects (font (size 1.6 1.6) (thickness 0.32))))
   (gr_text "LP" (at 119.65 122.4 0) (layer "F.SilkS") (uuid "8e8fed75-9b06-40a0-a262-b44a14c2008d") (effects (font (size 1.6 1.6) (thickness 0.32))))
   (gr_text "HP" (at 130.85 122.4 0) (layer "F.SilkS") (uuid "6b2f0b71-2b0b-49c4-9287-f7096f4f06d6") (effects (font (size 1.6 1.6) (thickness 0.32))))

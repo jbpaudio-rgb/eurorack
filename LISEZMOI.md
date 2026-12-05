@@ -25,7 +25,7 @@ Modules Eurorack inspirés du Moog modulaire (façades alu noir, lettrage blanc,
 Standards communs : alimentation Eurorack 10 broches (−12 V = bande rouge), jacks Thonkiconn, pots 9 mm, façades PCB aluminium 1,6 mm (vernis noir, sérigraphie blanche, HASL sans plomb), montage JLCPCB.
 
 ## Style des façades (commun à tous les modules)
-- Titre du module entre les trous du haut : 2,6 mm, gras
+- Titre du module entre les trous du haut : 2,4 mm, gras, identique sur tous les modules (la plus grande taille qui tient entre les vis du RING MOD en 8 HP)
 - Titres de section (ATTACK, DECAY, CV LEVEL, RESPONSE, FIXED CONTROL VOLTAGE…) : 1,06 mm, gras
 - Étiquettes de jacks, d'inverseurs, LIN./EXP. : 0,94 mm, gras
 - Chiffres des graduations : 1,0 mm

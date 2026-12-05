@@ -82,7 +82,7 @@
   (gr_rect (start 100.3 100.3) (end 101.6 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "8f089533-6d75-48b4-b821-2943adfa8401"))
   (gr_rect (start 138.7 100.3) (end 140 228.2) (stroke (width 0)) (fill solid) (layer "F.Cu") (uuid "e4e0b3f9-bdea-4c0f-8109-7d4b51376905"))
   (gr_rect (start 138.7 100.3) (end 140 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "98622a03-e61d-48e8-ad1b-a746068ba2db"))
-  (gr_text "BRASS" (at 120.15 103.4 0) (layer "F.SilkS") (uuid "d8c57c9e-9192-4eff-b491-fb4fba3db112") (effects (font (size 3 3) (thickness 0.6))))
+  (gr_text "BRASS" (at 120.15 103.4 0) (layer "F.SilkS") (uuid "d8c57c9e-9192-4eff-b491-fb4fba3db112") (effects (font (size 2.4 2.4) (thickness 0.48))))
   (gr_text "INPUT" (at 110.6 109.6 0) (layer "F.SilkS") (uuid "8dc1cdf2-90ef-4c4c-ab12-b60c826b2244") (effects (font (size 1.9 1.9) (thickness 0.38))))
   (gr_text "0" (at 103.5289 129.1711 0) (layer "F.SilkS") (uuid "a00e81bb-b049-4055-a9e3-63e14c7065c9") (effects (font (size 1.4 1.4) (thickness 0.28))))
   (gr_text "4" (at 106.0601 113.1899 0) (layer "F.SilkS") (uuid "791bd78f-d63f-4a8f-adbf-c4afc7d04edb") (effects (font (size 1.4 1.4) (thickness 0.28))))

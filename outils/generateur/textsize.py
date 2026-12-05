@@ -1,4 +1,4 @@
-# ocTavio panel text sizes (rev dec. 2026) : readable labels. Cap height in mm.
+# ocTavio panel text sizes (rev dec. 2026 ; titre 2,4 mm sur tous les modules) : readable labels. Cap height in mm.
 from matplotlib.textpath import TextPath
 from matplotlib.font_manager import FontProperties
 FONT = FontProperties(family="DejaVu Sans", weight="bold")
@@ -11,8 +11,6 @@ def make(title, panel_w):
     avail = (hp - 3) * 5.08 - 5.2 - 4.4 if hp > 4 else panel_w - 3.0
     def fs(t, s):
         if t == title:
-            st = 3.0
-            while width(t, st) > avail and st > 2.0: st = round(st - 0.1, 2)
-            return st
+            return 2.4   # dec. 2026 : meme taille de titre sur tous les modules (tient entre les vis jusqu'a RING MOD en 8 HP)
         return MAP.get(s, round(s * 2.0, 3))
     return fs

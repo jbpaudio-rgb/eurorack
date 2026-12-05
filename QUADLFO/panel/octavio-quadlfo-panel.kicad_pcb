@@ -157,7 +157,7 @@
   (gr_rect (start 100.3 100.3) (end 101.6 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "b8eb08ae-b8b7-4917-8d71-6f7f798e3ff7"))
   (gr_rect (start 159.06 100.3) (end 160.36 228.2) (stroke (width 0)) (fill solid) (layer "F.Cu") (uuid "e7c203bb-9bd9-4727-8c8f-fa6a54922592"))
   (gr_rect (start 159.06 100.3) (end 160.36 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "46b509cb-e67d-48af-9874-c49f104703d4"))
-  (gr_text "LFOs" (at 130.33 103.4 0) (layer "F.SilkS") (uuid "8c0ecbdb-b7d6-48d5-b466-046353e010ec") (effects (font (size 3 3) (thickness 0.6))))
+  (gr_text "LFOs" (at 130.33 103.4 0) (layer "F.SilkS") (uuid "8c0ecbdb-b7d6-48d5-b466-046353e010ec") (effects (font (size 2.4 2.4) (thickness 0.48))))
   (gr_text "1" (at 109.33 109.6 0) (layer "F.SilkS") (uuid "8243e835-3bcf-4a51-a0a6-92f55870fd0d") (effects (font (size 2 2) (thickness 0.4))))
   (gr_text "FREQ" (at 109.33 113.9 0) (layer "F.SilkS") (uuid "647d67f4-26b4-4037-9628-7658d49b5cc5") (effects (font (size 1.4 1.4) (thickness 0.28))))
   (gr_text "CLK" (at 109.33 161.5 0) (layer "F.SilkS") (uuid "14b32a2c-0c55-478c-82ee-db3f28b8f5da") (effects (font (size 1.2 1.2) (thickness 0.24))))

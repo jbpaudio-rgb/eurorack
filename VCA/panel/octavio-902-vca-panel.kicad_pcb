@@ -92,7 +92,7 @@
   (gr_rect (start 100.3 100.3) (end 101.6 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "406eb335-efaa-44de-b1e9-7b1a56d6165b"))
   (gr_rect (start 128.4 100.3) (end 129.7 228.2) (stroke (width 0)) (fill solid) (layer "F.Cu") (uuid "84fcbd9a-f7f6-4d7a-a3b0-271e8bbd98cd"))
   (gr_rect (start 128.4 100.3) (end 129.7 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "16f6d5a5-90ff-4716-ba5a-b8c1ef312592"))
-  (gr_text "VCA" (at 115 103.4 0) (layer "F.SilkS") (uuid "a547aeff-6d3f-4aaf-91f3-8c029b3f58e1") (effects (font (size 2 2) (thickness 0.4))))
+  (gr_text "VCA" (at 115 103.4 0) (layer "F.SilkS") (uuid "a547aeff-6d3f-4aaf-91f3-8c029b3f58e1") (effects (font (size 2.4 2.4) (thickness 0.48))))
   (gr_text "CV LEVEL" (at 115 108.8 0) (layer "F.SilkS") (uuid "bedb8d6d-579c-46af-a0cf-462ace44abf1") (effects (font (size 1.9 1.9) (thickness 0.38))))
   (gr_text "LIN." (at 108.6 137 0) (layer "F.SilkS") (uuid "b0a584cf-d9e7-44a2-b020-7becd841c772") (effects (font (size 1.6 1.6) (thickness 0.32))))
   (gr_text "EXP." (at 121.4 137 0) (layer "F.SilkS") (uuid "10ad2498-e420-40a6-9d09-2d77f8faeb73") (effects (font (size 1.6 1.6) (thickness 0.32))))

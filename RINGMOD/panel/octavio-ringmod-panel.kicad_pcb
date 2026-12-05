@@ -82,7 +82,7 @@
   (gr_rect (start 100.3 100.3) (end 101.6 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "3a16e3be-b011-4a48-8fae-0aabee4d8671"))
   (gr_rect (start 138.7 100.3) (end 140 228.2) (stroke (width 0)) (fill solid) (layer "F.Cu") (uuid "8727ea2c-5924-4bda-80d1-d1fb9cd28b95"))
   (gr_rect (start 138.7 100.3) (end 140 228.2) (stroke (width 0)) (fill solid) (layer "F.Mask") (uuid "e8360450-046c-4c17-badf-421dba775224"))
-  (gr_text "RING MOD" (at 120.15 103.4 0) (layer "F.SilkS") (uuid "ef6424ca-2dfb-4450-b828-407c94aec640") (effects (font (size 2 2) (thickness 0.4))))
+  (gr_text "RING MOD" (at 120.15 103.4 0) (layer "F.SilkS") (uuid "ef6424ca-2dfb-4450-b828-407c94aec640") (effects (font (size 2.4 2.4) (thickness 0.48))))
   (gr_text "LEVELS" (at 120.15 108.6 0) (layer "F.SilkS") (uuid "ba62d2c0-655c-4c42-8357-7e2705d6c9ae") (effects (font (size 1.9 1.9) (thickness 0.38))))
   (gr_text "X" (at 111 111 0) (layer "F.SilkS") (uuid "34e395d6-156b-4459-b447-af957d024fcb") (effects (font (size 1.6 1.6) (thickness 0.32))))
   (gr_text "Y" (at 129.3 111 0) (layer "F.SilkS") (uuid "58b16157-4cb2-4493-aa82-3b9e2011c9f5") (effects (font (size 1.6 1.6) (thickness 0.32))))

@@ -152,13 +152,14 @@ M.append(dict(id='sim', name='SIM', w=SW, holes=holes, logo=[SW / 2 - 8, 119.859
     ctl=[dict(t='scope', x=3.0, y=12.0, w=SW - 6.0, h=34.0),
          K('tempo', 8.6, 60.0, 0.8, 0.45, 'TEMPO'), dict(t='button', id='seq', label='SEQ', x=SW / 2, y=60.0, v=1), K('volume', 31.7, 60.0, 0.8, 0.5, 'VOLUME'),
          J('cv', 10.1, 83.0, 'out'), J('gate', 30.2, 83.0, 'out'), J('audio', 10.1, 103.0, 'in'), J('scope', 30.2, 103.0, 'in')]))
-# ---- STEREO REVERB (20 HP) : panel and controls in stereo_data.py
-import sys; sys.path.insert(0, W + 'sim'); from stereo_data import stereoreverb
-M.insert(len(M) - 1, stereoreverb())
+# ---- STEREO REVERB (20 HP) : panel and controls in extra_data.py ; one title size on every panel
+# (BRASS was added to the page data directly ; its block is in index.html, not here)
+import sys; sys.path.insert(0, W + 'sim'); from extra_data import stereoreverb, titles
+M.insert(len(M) - 1, stereoreverb()); titles(M)
 # ---- default rack : two rows of 104 HP, every module, 3 VCO, 2 AD, 1 ADSR
 LAYOUT = [['vco', 'vco2', 'vco3', 'mix', 'vcf', 'vca', 'ad', 'adsr', 'att', 'mult', 'sim', 'mix2'],
           ['cx', 'stg', 'lfo', 'nt', 'vcf2', 'vca2', 'ad2'],
-          ['rev', 'shl', 'ring', 'prl']]
+          ['rev', 'shl', 'ring', 'prl', 'brass']]
 PATCH = [
     # voice 1 : keyboard / SIM sequence -> 3 VCO (8', detuned 8', sub 16') -> MIX -> VCF -> VCA (ADSR)
     ['sim', 'cv', 'vco', 'voct'], ['sim', 'cv', 'vco2', 'voct'], ['sim', 'cv', 'vco3', 'voct'],
@@ -181,7 +182,8 @@ PATCH = [
     ['shl', 'lag', 'rev', 'mixcv'],
     ['mix2', 'out', 'rev', 'in'],
     # STEREO REVERB after the spring reverb, pre-delay synced on STAGES
-    ['rev', 'out', 'prl', 'inl'], ['prl', 'outl', 'sim', 'audio'], ['prl', 'outl', 'sim', 'scope'], ['stg', 'gate', 'prl', 'clock']]
+    ['rev', 'out', 'prl', 'inl'], ['prl', 'outl', 'sim', 'audio'], ['prl', 'outl', 'sim', 'scope'], ['stg', 'gate', 'prl', 'clock'],
+    ['vco3', 'saw', 'brass', 'in'], ['brass', 'out', 'mix2', 'in4']]
 PARAMS = {'vco.range': 3, 'vco2.range': 3, 'vco2.fine': 0.53, 'vco2.width': 0.3, 'vco3.range': 2, 'vco.pwm': 0.3, 'vco2.pwm': 0.25,
           'mix.l1': 0.55, 'mix.l2': 0.45, 'mix.l3': 0.6,
           'vcf.freq': 0.38, 'vcf.emph': 0.5, 'vcf.contour': 0.55, 'vcf.fcv': 0.25, 'vcf.ecv': 0.2,

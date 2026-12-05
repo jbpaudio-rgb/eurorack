@@ -16,6 +16,7 @@ const OCT_TYPES = {
   nt: { ins: ['shin', 'trig', 'slin'], outs: ['pulse', 'white', 'pink', 'sh', 'slew'] },
   shl: { ins: ['shin', 'trig', 'lagin'], outs: ['noise', 'clock', 'sh', 'gate', 'lag'] },
   ring: { ins: ['x', 'y'], outs: ['ring', 'out'] },
+  brass: { ins: ['in'], outs: ['out'] },
   rev: { ins: ['in', 'ret', 'mixcv'], outs: ['send', 'wet', 'out'] },
   prl: { ins: ['inl', 'inr', 'size', 'decay', 'pre', 'damp', 'locut', 'diff', 'mod', 'mixcv', 'freeze', 'clock'], outs: ['outl', 'outr'] },
   sim: { ins: ['audio', 'scope'], outs: ['cv', 'gate'] },
@@ -101,6 +102,7 @@ class StereoReverbJS {
     if (this.fade < 0) { this.fade = 0; this.fi = 0; }
   }
 }
+const BRASS_G = 40;
 class OctavioEngine {
   constructor(sr) {
     this.sr = sr; this.P = {}; this.mods = new Map(); this.list = []; this.cabs = []; this.rawCab = [];
@@ -146,6 +148,7 @@ class OctavioEngine {
     else if (m.type === 'adsr') { s.env = 0; s.att = 0; s.g = false; s.ledMax = 0; }
     else if (m.type === 'shl') { s.tri = 0; s.sq = 1; s.th = false; s.hold = 0; s.lag = 0; s.lc = 0; s.ll = 0; s.g2 = null; }
     else if (m.type === 'ring') { s.led = 0; }
+    else if (m.type === 'brass') { s.lp = 0; s.hp = 0; s.tl = 0; s.c1 = 0; s.c2 = 0; s.dc = 0; }
     else if (m.type === 'rev') { // spring tank : 3 springs = delay line + dispersion allpass chain + damping, inside a feedback loop
       const sr = this.sr; s.sp = [0.0371, 0.0433, 0.0517].map((d, k) => ({ buf: new Float32Array(Math.ceil(d * sr) + 2), w: 0, len: Math.round(d * sr), ap: new Float32Array(24), lp: 0, mod: k * 2.1 }));
       s.hp = 0; s.hpx = 0; s.lpIn = 0; s.tone = 0; s.pk = 0; s.t = 0; }
@@ -201,6 +204,12 @@ class OctavioEngine {
         return { f: 106 * (A(g('rate', .5)) + 0.0045), th: g('shmode', 0) === 1, kr: 1 / ((1e3 + 1e6 * A(g('rise', .3))) * C * sr), kf: 1 / ((1e3 + 1e6 * A(g('fall', .3))) * C * sr) }; }
       if (t === 'ring') { const g = (q, d) => { const v = P[m.id + '.' + q]; return v === undefined ? d : v; };
         return { x: g('xl', .7), y: g('yl', .7), mx: g('mix', 1) }; }
+      if (t === 'brass') { const g = (q, d) => { const v = P[m.id + '.' + q]; return v === undefined ? d : v; };
+        const A = x => (Math.pow(10, 2 * x) - 1) / 99, f0 = g('mode', 1) === 1 ? 4980 : 720, G = Math.tan(Math.PI * f0 / sr), kq = 1 / 2.5;
+        const a1 = 1 / (1 + G * (G + kq)), a2 = G * a1;
+        return { gin: g('inp', .7) / 19, sens: g('drive', .5), bg: A(g('bass', .5)), rg: A(g('brass', .7)), hi: g('harm', 1) === 0,
+                 c7: 1 - Math.exp(-2 * Math.PI * 282 / sr), th: 1 - Math.exp(-2 * Math.PI * 80 / sr), tl: 1 - Math.exp(-2 * Math.PI * 5000 / sr),
+                 kdc: 1 - Math.exp(-2 * Math.PI * 8 / sr), a1, a2, a3: G * a2, kq }; }
       if (t === 'rev') { const g = (q, d) => { const v = P[m.id + '.' + q]; return v === undefined ? d : v; };
         const A = x => (Math.pow(10, 2 * x) - 1) / 99, fc = 1500 + 9000 * g('tone', .5) * g('tone', .5);
         return { gd: (4.7 + 100 * A(g('drive', .5))) / 22, kt: 1 - Math.exp(-2 * Math.PI * fc / sr), mw: (2 * g('mix', .35) - 1) * 12, cva: g('cv', 0),
@@ -424,6 +433,22 @@ class OctavioEngine {
             const ring = cl(1.0636 * cl(x, -10.4, 10.4) * tanh(y * 0.5656), -11, 11);
             const out = x + k.mx * (ring - x);
             O[0] = ring; O[1] = out; const a = Math.abs(out) / 5; if (a > s.led) s.led = a;
+            break;
+          }
+          case 'brass': { // Maestro Brass Master : Q1 preamp (BASS = emitter), SENSITIVITY -> Q4/Q5 fuzz, C7 low-pass,
+            // diode ring + 10k CT transformer = full-wave rectifier (octave up), twin-T formant around Q7, Q2/Q3 on 8 V, x2 buffer
+            const vg = I[0] * k.gin, q1 = 4 * tanh(-30 * vg / 4);
+            const f = tanh(q1 * k.sens * 25);
+            s.lp += (f - s.lp) * k.c7;
+            const r = Math.abs(s.lp) * 2.2; s.hp += (r - s.hp) * k.th; s.tl += (r - s.hp - s.tl) * k.tl;
+            const oct = s.tl;
+            const v3 = oct - s.c2, v1 = k.a1 * s.c1 + k.a2 * v3, v2 = s.c2 + k.a2 * s.c1 + k.a3 * v3;
+            s.c1 = 2 * v1 - s.c1; s.c2 = 2 * v2 - s.c2;
+            const U = 3 * v1 * k.kq * 2.5;
+            const J = U / 16 + (k.hi ? oct * 0.11 : 0);
+            const q2 = -BRASS_G * (J * k.rg + vg * k.bg), v = 3.5 * tanh(q2 / 3.5);
+            s.dc += (v - s.dc) * k.kdc;
+            O[0] = 2 * (v - s.dc);
             break;
           }
           case 'rev': { // SPRING REVERB : drive -> 3 springs -> tone -> RETURN ; MIX = PNP pair splitting the OTA currents
