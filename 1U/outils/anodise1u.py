@@ -115,13 +115,15 @@ def art_fig(m, mode):
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(-M, W + M); ax.set_ylim(H1U + M, -M); ax.axis("off")
     A, strips = artwork(m)
     if mode == "impression":    # blanc sur noir (le fond noir = l'anodisation, à NE PAS imprimer)
-        fig.patch.set_alpha(0); ink, strip_ink = "#ffffff", "#c8c8c8"   # seul le blanc est imprimé, le reste reste transparent
+        fig.patch.set_alpha(0); ink, strip_ink = "#ffffff", None   # seul le blanc est imprimé ; les bandes sont gravées au laser (fichier -laser-bandes)
+    elif mode == "bandes":       # laser : seulement les bandes latérales (noir = graver)
+        fig.patch.set_facecolor("white"); ink, strip_ink = None, "#000000"
     else:                        # gravure : noir = surface à graver
         fig.patch.set_facecolor("white"); ink, strip_ink = "#000000", "#000000"
-    for p, kind in A:
+    for p, kind in (A if ink else []):
         if kind == "fill": ax.add_patch(PathPatch(p, fc=ink, ec="none", lw=0))
         else: ax.add_patch(PathPatch(p, fc="none", ec=ink, lw=kind[1] * 72 / 25.4, capstyle="butt", joinstyle="miter"))
-    for s in strips: ax.add_patch(PathPatch(s, fc=strip_ink, ec="none"))
+    for s in (strips if strip_ink else []): ax.add_patch(PathPatch(s, fc=strip_ink, ec="none"))
     return fig
 
 # ------------------------------------------------------------------ plan coté
@@ -143,29 +145,31 @@ def plan(m, path, process):
     # cotes hors-tout
     ax.annotate("", (0, -5), (W, -5), arrowprops=dict(arrowstyle="<->", lw=0.6)); ax.text(W/2, -6.5, f"{W:.2f}", ha="center", fontsize=8)
     ax.annotate("", (-4, 0), (-4, H1U), arrowprops=dict(arrowstyle="<->", lw=0.6)); ax.text(-5.5, H1U/2, f"{H1U:.2f}", ha="center", va="center", rotation=90, fontsize=8)
-    ax.text(0, -9, "Origine (0,0) = coin HAUT-GAUCHE, vue de face. X vers la droite, Y vers le bas.", fontsize=7)
+    
     rows = []
     for i, h in enumerate(H):
         if h[0] == "circle": rows.append((i + 1, f"{h[1]:.2f}", f"{h[2]:.2f}", f"Ø {h[3]:.1f}"))
-        elif h[0] == "slot": rows.append((i + 1, f"{h[1]:.2f}", f"{h[2]:.2f}", f"oblong {h[3]:.1f} x {h[4]:.1f}"))
-        else: rows.append((i + 1, f"{h[1]:.2f}", f"{h[2]:.2f}", f"rect. {h[3]:.1f} x {h[4]:.1f} R{R_CUT:.0f}"))
+        elif h[0] == "slot": rows.append((i + 1, f"{h[1]:.2f}", f"{h[2]:.2f}", f"slot {h[3]:.1f} x {h[4]:.1f}"))
+        else: rows.append((i + 1, f"{h[1]:.2f}", f"{h[2]:.2f}", f"rect cutout {h[3]:.1f} x {h[4]:.1f} R{R_CUT:.0f}"))
     n = len(rows); cols = 2 if n > 12 else 1; per = math.ceil(n / cols)
     for c in range(cols):
         tax = fig.add_axes([0.05 + c * 0.32, 0.05, 0.3, 0.36]); tax.axis("off")
         part = rows[c*per:(c+1)*per]
         if part:
-            t = tax.table(cellText=[list(map(str, r)) for r in part], colLabels=["#", "X (mm)", "Y (mm)", "Trou"], loc="upper left", cellLoc="center")
+            t = tax.table(cellText=[list(map(str, r)) for r in part], colLabels=["#", "X (mm)", "Y (mm)", "Hole"], loc="upper left", cellLoc="center")
             t.auto_set_font_size(False); t.set_fontsize(7); t.scale(1, 1.15)
-    notes = [f"ocTavio 1U - {m['title'] or 'USB'} ({m['hp']} HP)" + ("  - quantité 2" if m["key"] == "VCA1U" else ""),
-             f"Matière : aluminium 5052 (ou 6061), épaisseur {T_ALU:.1f} mm",
-             "Finition : anodisation NOIRE (noir profond, satiné), sans microbillage si possible",
-             "Tolérance des trous : ±0,1 mm ; bords ébavurés",
-             ("Lettrage : impression UV BLANCHE selon le fichier -impression (1:1) ; bandes latérales en gris clair"
-              if process == "impression" else
-              "Lettrage : marquage / gravure LASER (aluminium mis à nu) selon le fichier -gravure (1:1)"),
-             "Le fichier d'impression/gravure fait exactement la taille de la façade : à aligner sur le contour."]
+    notes = [f"ocTavio 1U - {m['title'] or 'USB'} ({m['hp']} HP)" + ("  - QTY 2" if m["key"] == "VCA1U" else ""),
+             f"Material: aluminium 6061 (or 5052), thickness {T_ALU:.1f} mm",
+             "Finish: bead blasting, then BLACK anodizing",
+             "Hole tolerance: +/-0.1 mm; deburr all edges",
+             ("Legend: WHITE UV printing, file '-impression.pdf' (1:1)." if process == "impression" else
+              "Legend: LASER marking (remove anodizing, bare aluminium), file '-gravure.pdf' (1:1)."),
+             ("Side strips (1.3 mm, left and right edges): LASER marking to remove the anodizing, file '-laser-bandes.pdf' (1:1)."
+              if process == "impression" else "Side strips are included in the laser file."),
+             "Artwork files are exactly the panel size: align with the panel outline.",
+             "Origin (0,0) = TOP-LEFT corner, front view. X to the right, Y down."]
     nax = fig.add_axes([0.70 if cols == 2 else 0.40, 0.05, 0.28 if cols == 2 else 0.55, 0.36]); nax.axis("off")
-    for i, t in enumerate(notes): nax.text(0, 1 - i * 0.12, t, fontsize=8 if i else 10, fontweight="bold" if i == 0 else "normal", va="top", wrap=True)
+    for i, t in enumerate(notes): nax.text(0, 1 - i * 0.11, t, fontsize=8 if i else 10, fontweight="bold" if i == 0 else "normal", va="top", wrap=True)
     fig.savefig(path); plt.close(fig)
 
 if __name__ == "__main__":
@@ -174,9 +178,10 @@ if __name__ == "__main__":
         d = os.path.join(OUT, m["key"]); os.makedirs(d, exist_ok=True)
         dxf(m, os.path.join(d, base + "-decoupe.dxf"))
         step(m, os.path.join(d, base + ".step"))
-        for mode in ("impression", "gravure"):
+        for mode in ("impression", "bandes", "gravure"):
             fig = art_fig(m, mode)
-            for ext in ("pdf", "svg"): fig.savefig(os.path.join(d, f"{base}-{mode}.{ext}"), transparent=(mode == "impression"))
+            nm = "laser-bandes" if mode == "bandes" else mode
+            for ext in ("pdf", "svg"): fig.savefig(os.path.join(d, f"{base}-{nm}.{ext}"), transparent=(mode == "impression"))
             if mode == "impression": fig.savefig(os.path.join(d, f"{base}-impression-1200dpi.png"), dpi=1200, transparent=True)
             plt.close(fig)
         plan(m, os.path.join(d, base + "-plan-UV.pdf"), "impression")
