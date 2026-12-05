@@ -13,7 +13,7 @@ GRID = [(20, y) for y in (34, 58, 82)]
 J1A = (20.15, 40.0)
 
 cx = PANEL_W / 2
-RATE = (12.0, 22.0)
+RATE = (13.0, 23.0)
 CLKLED = (30.2, 12.6)
 SWP = (30.2, 27.4)
 RISE, FALL = (11.0, 52.5), (29.3, 52.5)
@@ -100,12 +100,12 @@ NOTES = ["- Bruit : jonction base-emetteur d'un BC847 en avalanche, amplifiee (R
 
 def panel_art(T, knob_scale, TICKS):
     T("SAMPLE & HOLD", cx, 8.6, 0.85, 0.15)
-    T("RATE", RATE[0], RATE[1] - 9.4, 0.75, 0.13)
+    T("RATE", RATE[0], RATE[1] - 11.0, 0.75, 0.13)
     scale(T, TICKS, RATE[0], RATE[1], ["0", "2", "4", "6", "8", "10"])
     T("CLOCK", CLKLED[0], CLKLED[1] + 3.6, 0.6, 0.12)
     T("S&H", SWP[0], SWP[1] - 5.6, 0.75, 0.13); T("T&H", SWP[0], SWP[1] + 5.6, 0.75, 0.13)
-    T("LAG", cx, 40.2, 0.85, 0.15)
-    T("RISE", RISE[0], RISE[1] - 9.4, 0.75, 0.13); T("FALL", FALL[0], FALL[1] - 9.4, 0.75, 0.13)
+    T("LAG", cx, 38.3, 0.85, 0.15)
+    T("RISE", RISE[0], RISE[1] - 11.0, 0.75, 0.13); T("FALL", FALL[0], FALL[1] - 11.0, 0.75, 0.13)
     scale(T, TICKS, RISE[0], RISE[1], ["0", "", "4", "6", "", "10"])
     scale(T, TICKS, FALL[0], FALL[1], ["0", "", "4", "6", "", "10"])
     

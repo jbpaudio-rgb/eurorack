@@ -79,7 +79,7 @@ NOTES = ["- Multiplicateur MC1496 : paire basse = X (gain 1k entre 2 et 3), pair
 
 def panel_art(T, knob_scale, TICKS):
     T("LEVELS", cx, 8.6, 0.85, 0.15)
-    T("X", XK[0], XK[1] - 9.4, 0.75, 0.13); T("Y", YK[0], YK[1] - 9.4, 0.75, 0.13)
+    T("X", XK[0], XK[1] - 11.0, 0.75, 0.13); T("Y", YK[0], YK[1] - 11.0, 0.75, 0.13)
     scale(T, TICKS, XK[0], XK[1], ["0", "", "4", "6", "", "10"])
     scale(T, TICKS, YK[0], YK[1], ["0", "", "4", "6", "", "10"])
     T("SIGNAL", XK[0], XK[1] + 9.6, 0.6, 0.12); T("CARRIER", YK[0], YK[1] + 9.6, 0.6, 0.12)

@@ -124,7 +124,7 @@ ctl = [J('a', 10.01, MY[0], 'in'), J('a2', 10.01, MY[1], 'out'), J('a3', 10.01, 
        J('b', 10.01, MY[4], 'in'), J('b2', 10.01, MY[5], 'out'), J('b3', 10.01, MY[6], 'out'), J('b4', 10.01, MY[7], 'out')]
 M.append(dict(id='mult', name='MULT', w=20.02, **p, ctl=ctl))
 p = panel(W + 'sh/panel.json', W + 'out/SHLAG/panel/octavio-shlag-panel.kicad_pcb')
-ctl = [K('rate', 12.0, 22.0, 0.8, 0.5, 'RATE'), dict(t='led', id='lc', x=30.2, y=12.6),
+ctl = [K('rate', 13.0, 23.0, 0.8, 0.5, 'RATE'), dict(t='led', id='lc', x=30.2, y=12.6),
        dict(t='toggle', id='shmode', label='S&H / T&H', x=30.2, y=27.4, v=0, vert=1, opts=['S&H', 'T&H']),
        K('rise', 11.0, 52.5, 0.8, 0.3, 'RISE'), K('fall', 29.3, 52.5, 0.8, 0.3, 'FALL'), dict(t='led', id='ll', x=20.15, y=45.6),
        J('shin', 10.1, 76.5, 'in'), J('trig', 30.2, 76.5, 'in'), J('noise', 10.1, 87.5, 'out'), J('clock', 30.2, 87.5, 'out'),

@@ -247,7 +247,8 @@ for x0, x1 in ((STRIP[0], STRIP[1]), (PANEL_W - STRIP[1], PANEL_W - STRIP[0])):
 
 PANEL_TEXT = []  # (text, x, y, size, thickness) in panel coords
 def T(t, x, y, s=1.2, th=0.2):
-    s = 2.6 if t == M.TITLE else round(s * 1.25, 3)   # bigger, bold (stroke = size/5), still smaller than the logo
+    import textsize as _ts
+    s = _ts.make(M.TITLE, PANEL_W)(t, s)   # dec. 2026 : 1,4 a 1,9 mm, titre 3 mm
     PANEL_TEXT.append((t, x, y, s, round(s * 0.2, 3)))
 cx = PANEL_W / 2
 import math as _m

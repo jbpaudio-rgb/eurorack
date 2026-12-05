@@ -90,13 +90,13 @@ NOTES = ["- Cuve conseillee : Accutronics 4FB3C1B (longue, 3 ressorts, entree 14
          "- -12V = bande rouge du cable."]
 
 def panel_art(T, knob_scale, TICKS):
-    T("SPRING TANK", cx, 8.4, 0.85, 0.15)
-    T("DRIVE", DRK[0], DRK[1] - 9.4, 0.75, 0.13); T("TONE", TNK[0], TNK[1] - 9.4, 0.75, 0.13)
+    T("SPRING TANK", cx, 7.2, 0.85, 0.15)
+    T("DRIVE", DRK[0], DRK[1] - 11.0, 0.75, 0.13); T("TONE", TNK[0], TNK[1] - 11.0, 0.75, 0.13)
     scale(T, TICKS, DRK[0], DRK[1], ["0", "", "4", "6", "", "10"])
     scale(T, TICKS, TNK[0], TNK[1], [""] * 6)
     T("DARK", TNK[0] - 7.4, TNK[1] + 8.6, 0.6, 0.12); T("BRIGHT", TNK[0] + 7.0, TNK[1] + 8.6, 0.6, 0.12)
     T("PEAK", PEAK[0], PEAK[1] + 3.6, 0.6, 0.12)
-    T("MIX", MXK[0], MXK[1] - 9.4, 0.75, 0.13); T("MIX CV", CVK[0], CVK[1] - 9.4, 0.75, 0.13)
+    T("MIX", MXK[0], MXK[1] - 11.0, 0.75, 0.13); T("MIX CV", CVK[0], CVK[1] - 11.0, 0.75, 0.13)
     scale(T, TICKS, MXK[0], MXK[1], [""] * 11, r1=6.0, r2=6.8)
     T("DRY", MXK[0] - 7.2, MXK[1] + 8.6, 0.6, 0.12); T("WET", MXK[0] + 7.2, MXK[1] + 8.6, 0.6, 0.12)
     scale(T, TICKS, CVK[0], CVK[1], ["0", "", "4", "6", "", "10"])
