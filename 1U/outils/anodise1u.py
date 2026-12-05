@@ -18,7 +18,7 @@ from matplotlib.patches import PathPatch, Rectangle, Circle, FancyBboxPatch
 from matplotlib.path import Path
 import ezdxf, cadquery as cq
 
-T_ALU = 2.0                       # épaisseur (mm) : standard des façades Eurorack en aluminium
+T_ALU = 1.6                       # épaisseur (mm) : même épaisseur que les façades en circuit imprimé
 SLOT = (5.2, 3.2)
 R_CUT = 1.0                       # rayon des coins des découpes (fraise)
 FONT = FontProperties(family="DejaVu Sans", weight="bold")
