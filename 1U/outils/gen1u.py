@@ -28,6 +28,18 @@ def logo_pos(m):
     lh = LOGO.shape[0] * LOGO_W / LOGO.shape[1]
     return (lx - LOGO_W / 2, H1U - 3.0 - lh / 2, LOGO_W, lh)
 
+from matplotlib.textpath import TextPath
+from matplotlib.font_manager import FontProperties
+_FONT = FontProperties(family="DejaVu Sans", weight="bold")
+def title_size(m):
+    # 2,4 mm comme en 3U, réduit si le titre ne passe pas entre les fentes du haut (1 mm de marge de chaque côté)
+    if not m["title"]: return 0
+    sl = sorted(x for x, y in slots(m) if y < 10)
+    avail = (sl[1] - sl[0] - 5.2 - 2.0) if len(sl) > 1 else m["W"] - 4
+    s = 2.4
+    while TextPath((0, 0), m["title"], size=s / 0.73, prop=_FONT).get_extents().width > avail and s > 1.6: s = round(s - 0.1, 2)
+    return s
+
 def kicad(m, out):
     W = m["W"]; L = []
     L.append(f'''(kicad_pcb (version 20240108) (generator "octavio_gen") (generator_version "8.0")
@@ -55,11 +67,11 @@ def kicad(m, out):
     for x, y in slots(m): npth(x, y, 3.2, (5.2, 3.2))
     for x0, x1 in ((STRIP[0], STRIP[1]), (W - STRIP[1], W - STRIP[0])):
         for lay in ("F.Cu", "F.Mask"): frect(x0, 0.3, x1, H1U - 0.3, lay)
-    if m["title"]: txt(m["title"], W / 2, 3.0, 2.4)
+    if m["title"]: txt(m["title"], W / 2, 3.0, title_size(m))
     for e in m["E"]:
         k = e[0]
         if k in HOLE: npth(e[1], e[2], HOLE[k])
-        elif k == "hole": npth(e[1], e[2], e[3])
+        if k == "hole": npth(e[1], e[2], e[3])
         elif k == "rect":   # découpe rectangulaire (écran, USB)
             _, cx, cy, w, h = e
             L.append(f'  (gr_rect (start {f(OX+cx-w/2)} {f(OY+cy-h/2)}) (end {f(OX+cx+w/2)} {f(OY+cy+h/2)}) (stroke (width 0.1) (type default)) (fill none) (layer "Edge.Cuts") (uuid {q(U())}))')
@@ -107,7 +119,7 @@ def draw(ax, m, x0, ppm):
     for x, y in slots(m):
         ax.add_patch(FancyBboxPatch((x0+x-1.0, y), 2.0, 0.0, boxstyle="round,pad=1.6", fc="#d9d6d0", ec="none", zorder=3))
     T = lambda t, x, y, s: ax.text(x0+x, y, t, color="white", ha="center", va="center", fontsize=s*ppm*1.45, fontweight="bold", family="DejaVu Sans", zorder=5)
-    if m["title"]: T(m["title"], W/2, 3.0, 2.4)
+    if m["title"]: T(m["title"], W/2, 3.0, title_size(m))
     for e in m["E"]:
         k = e[0]
         if k == "jack":

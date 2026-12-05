@@ -179,10 +179,13 @@ def load(path):
             w = float(kid(kid(r, "stroke"), "width")[1])
             for (a, c, d, e2) in ((x0, y0, x1, y0), (x1, y0, x1, y1), (x1, y1, x0, y1), (x0, y1, x0, y0)):
                 gfx.append(("line", L, a, c, d, e2, w))
+    polys = []                                           # gr_poly remplis (ex. triangles des façades 1U)
+    for pg in kids(b, "gr_poly"):
+        polys.append((kid(pg, "layer")[1], [(float(p[1]), float(p[2])) for p in kids(kid(pg, "pts"), "xy")]))
     for z in kids(b, "zone"):
         zones.append(dict(net=z[2] if False else kid(z, "net_name")[1], layer=kid(z, "layer")[1],
                           pts=[(float(p[1]), float(p[2])) for p in kids(kid(kid(z, "polygon"), "pts"), "xy")]))
-    return dict(pads=pads, gfx=gfx, texts=texts, segs=segs, vias=vias, rects=rects, zones=zones, edges=edges)
+    return dict(pads=pads, gfx=gfx, texts=texts, segs=segs, vias=vias, rects=rects, zones=zones, edges=edges, polys=polys)
 
 def on(layers, L):
     return L in layers or ("*.Cu" in layers and L.endswith(".Cu")) or ("*.Mask" in layers and L.endswith(".Mask"))
@@ -249,6 +252,9 @@ def silk(M, L, oy, path, side):
     for (Lr, x0, y0, x1, y1) in M["rects"]:
         if Lr == L:
             g.region([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+    for (Lr, pts) in M.get("polys", []):
+        if Lr == L:
+            g.region(pts)
     for gf in M["gfx"]:
         if gf[1] != L:
             continue
