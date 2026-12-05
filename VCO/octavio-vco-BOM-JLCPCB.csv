@@ -21,7 +21,7 @@ PULSE,J9,Jack_3.5mm_Thonkiconn_PJ398SM,C9900080080,QingPu WQP-PJ301M-12 (Thonkic
 "BC847DS,115","Q1,Q3",SOT-457,C549489,"BC847DS,115 (Nexperia, paire double) - SMT bottom"
 MMBFJ112,Q2,SOT-23,C258195,"MMBFJ112 (JFET N, D-S-G) - SMT bottom - code LCSC fixe"
 10k 1% 0603,"R1,R14,R16,R17,R20,R21,R23,R33,R35,R39,R41,R43,R55,R56,R57,R58,R59,R60,R61,R62,R63,R64,R65,R66,R69,R70,R72,R77,R82",R_0603_1608Metric,C25804,SMT bottom - code LCSC fixe
-680 1% 0603,"R10,R27,R28",R_0603_1608Metric,C23228,SMT bottom - code LCSC fixe
+680R 1% 0603,"R10,R27,R28",R_0603_1608Metric,C23228,SMT bottom - code LCSC fixe
 910k 1% 0603,R11,R_0603_1608Metric,,SMT bottom - laisser JLC choisir (Basic de preference)
 1k 1% 0603,"R12,R71,R44,R45,R46,R47",R_0603_1608Metric,C21190,SMT bottom - code LCSC fixe
 14k 1% 0603,R13,R_0603_1608Metric,,SMT bottom - laisser JLC choisir (Basic de preference)
@@ -35,7 +35,7 @@ MMBFJ112,Q2,SOT-23,C258195,"MMBFJ112 (JFET N, D-S-G) - SMT bottom - code LCSC fi
 113k 1% 0603,R29,R_0603_1608Metric,,SMT bottom - laisser JLC choisir (Basic de preference)
 7k15 1% 0603,"R3,R4",R_0603_1608Metric,C177873,SMT bottom - code LCSC fixe
 12k 1% 0603,"R34,R36",R_0603_1608Metric,C22790,SMT bottom - code LCSC fixe
-562 1% 0603,R37,R_0603_1608Metric,,SMT bottom - laisser JLC choisir (Basic de preference)
+562R 1% 0603,R37,R_0603_1608Metric,C4165755,SMT bottom - code LCSC fixe
 16k2 1% 0603,R38,R_0603_1608Metric,,SMT bottom - laisser JLC choisir (Basic de preference)
 22k1 1% 0603,R40,R_0603_1608Metric,,SMT bottom - laisser JLC choisir (Basic de preference)
 100k 0.1% 1% 0603,"R5,R53",R_0603_1608Metric,,"100k 0,1 % 25 ppm (précision 1 V/oct) - SMT bottom - laisser JLC choisir (Basic de preference)"
@@ -50,7 +50,7 @@ MMBFJ112,Q2,SOT-23,C258195,"MMBFJ112 (JFET N, D-S-G) - SMT bottom - code LCSC fi
 1k2 1% 0603,"R76,R81,R86",R_0603_1608Metric,C22765,SMT bottom - code LCSC fixe
 26k1 1% 0603,R79,R_0603_1608Metric,,SMT bottom - laisser JLC choisir (Basic de preference)
 15k4 1% 0603,R84,R_0603_1608Metric,,SMT bottom - laisser JLC choisir (Basic de preference)
-100 1% 0603,"R88,R89,R91,R92,R94,R95",R_0603_1608Metric,C22775,SMT bottom - code LCSC fixe
+100R 1% 0603,"R88,R89,R91,R92,R94,R95",R_0603_1608Metric,C22775,SMT bottom - code LCSC fixe
 1k TC 1% 0603,R9,R_0603_1608Metric,,"1k +3300 ppm/K (thermistance de compensation, collée à Q1) - SMT bottom - laisser JLC choisir (Basic de preference)"
 10k B,"RV2,RV3,RV4,RV5,RV6",Pot_Alpha_9mm_Vertical,,"POT-R09V-10K (9 mm vertical, B10k) - THT (wave soldering) - laisser JLC choisir (Basic de preference)"
 500 Bourns 3314J-1-501E,RV7,Trim_SMD_Bourns_3314J,C123873,"Bourns 3314J-1-501E (trimmer CMS, réglage V/OCT) - SMT bottom - code LCSC fixe"

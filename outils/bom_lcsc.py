@@ -13,7 +13,7 @@ LCSC = {
     "2k 1% 0603": "C22975", "1M 1% 0603": "C22935", "7k5 1% 0603": "C23234", "1k2 1% 0603": "C22765", "100 1% 0603": "C22775",
     # précision 0,1 % (couche mince) : pièces trouvées par JLC
     "1k 0.1% 0603": "C54973933", "100k 0.1% 0603": "C844888", "4k99 0.1% 0603": "C844461",
-    "4k99 1% 0603": "C23046", "7k15 1% 0603": "C177873",
+    "4k99 1% 0603": "C23046", "7k15 1% 0603": "C177873", "562 1% 0603": "C4165755",
     # trimmers Bourns 3314J
     "500 Bourns 3314J-1-501E": "C123873", "1k Bourns 3314J-1-102E": "C124640",
 }
@@ -27,6 +27,9 @@ for r in rows:
     if not r["LCSC Part #"] and r["Comment"] in LCSC:
         r["LCSC Part #"] = LCSC[r["Comment"]]
         r["Notes"] = r["Notes"].replace("laisser JLC choisir (Basic de preference)", "code LCSC fixe")
+    import re
+    m = re.match(r"^(\d+) (1%|0\.1%) 0603$", r["Comment"])          # "562 1% 0603" -> "562R 1% 0603" (JLC lisait 5621% = 5,6k)
+    if m: r["Comment"] = f"{m.group(1)}R {m.group(2)} 0603"
     seen[k] = r; out.append(r)
 w = csv.DictWriter(open(sys.argv[2], "w", newline=""), fieldnames=list(rows[0].keys()))
 w.writeheader(); w.writerows(out)
