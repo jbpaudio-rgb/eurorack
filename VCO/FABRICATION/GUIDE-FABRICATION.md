@@ -27,7 +27,7 @@
 3. Si tu veux que JLC soude les CMS (conseillé : 140 pièces en 0603) : active **PCB Assembly**, choisis **Bottom Side**, puis téléverse `octavio-vco-BOM-JLCPCB.csv` et `octavio-vco-CPL-JLCPCB.csv`.
    - La BOM donne directement le code LCSC des pièces courantes (condensateurs, diodes, transistors, TL074, résistances 1 % de base, résistances 0,1 %). JLC les trouve et les coche tout seul.
    - Les valeurs E96 (48k7, 95k3, 113k…), les trimmers, le LM13700 et les BZT52 n'ont pas de code : JLC propose une pièce avec un ⚠ orange. Vérifie la valeur, la tolérance (1 % ou 0,1 %) et le boîtier 0603, puis coche la ligne. Une ligne décochée n'est pas posée.
-   - **C10 (10 nF) doit rester en C0G / NP0** (C64713). Si JLC n'en a plus, cherche « 10nF C0G 1206 » avec la loupe ; ne prends jamais une X7R pour ce condensateur.
+   - **C10 (10 nF) doit rester en C0G / NP0** (C2991908, 630 V NP0). Si JLC n'en a plus, cherche « 10nF C0G 1206 » avec la loupe ; ne prends jamais une X7R pour ce condensateur.
    - JLC te propose une pièce pour chaque ligne : prends de préférence les pièces « Basic » ; garde bien les résistances **0,1 %** là où la liste le dit (précision du 1 V/oct).
    - À l'écran de placement, vérifie que les CI (points du pin 1) et les diodes sont dans le bon sens ; tourne-les dans l'outil de JLC si besoin.
 4. Les pièces traversantes (jacks, pots, commutateur, barrette d'alimentation) ne sont pas dans cette liste : tu les soudes toi-même (étape 5).
