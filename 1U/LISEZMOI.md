@@ -20,10 +20,13 @@ Rangée complète : `apercu-rangee-1U.png` (104 HP, sans ATT / INV).
 - Largeurs du tableau Doepfer A-100 : 4 HP 20,0 / 8 HP 40,3 / 14 HP 70,8 / 16 HP 80,9 / 22 HP 111,4 / 28 HP 141,9 mm (24 HP : 121,58 mm)
 - Fixation : centres à 7,5 mm du bord gauche, à 3,0 mm du haut et du bas (33,65 mm entre les rangées), 2e colonne à un multiple de 5,08 mm ; fentes 5,2 × 3,2 mm (compatibles avec les trous ronds Ø 3,2 mm d'Intellijel)
 - Perçages (mêmes que les modules 3U ocTavio) : jack 6,2 mm, pot 7,2 mm, inverseur 6,5 mm, LED 3,2 mm, bouton TAP 5,4 mm, encodeur 7,2 mm
-- Textes : titre 2,0 mm, étiquettes 1,3 mm, petites étiquettes 1,1 mm (plus petits qu'en 3U, faute de place) ; logo 10 mm de large
+- Textes : titre 2,4 mm (comme les modules 3U), étiquettes 1,3 mm, petites étiquettes 1,1 mm (plus petits qu'en 3U, faute de place) ; logo 10 mm de large
 
 ## ⚠ Avant fabrication
 Les positions ont été relevées sur des captures d'écran (précision ±0,3 mm). Mesurer au pied à coulisse sur les vrais modules (centre des jacks, pots, inverseurs, LED, écran, USB, vis) et corriger `outils/modules1u.py`, ainsi que les diamètres des perçages.
+
+## Gabarits papier
+`gabarits-1U-1-1.pdf` : chaque façade à l'échelle 1:1 (format Letter). Imprimer à 100 %, vérifier la ligne de 100 mm, découper le contour, percer les trous (croix = centres) et poser sur le vrai module.
 
 ## Régénérer
 `python3 outils/gen1u.py` (positions dans `outils/modules1u.py`).

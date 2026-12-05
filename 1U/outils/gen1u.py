@@ -55,7 +55,7 @@ def kicad(m, out):
     for x, y in slots(m): npth(x, y, 3.2, (5.2, 3.2))
     for x0, x1 in ((STRIP[0], STRIP[1]), (W - STRIP[1], W - STRIP[0])):
         for lay in ("F.Cu", "F.Mask"): frect(x0, 0.3, x1, H1U - 0.3, lay)
-    if m["title"]: txt(m["title"], W / 2, 3.0, 2.0)
+    if m["title"]: txt(m["title"], W / 2, 3.0, 2.4)
     for e in m["E"]:
         k = e[0]
         if k in HOLE: npth(e[1], e[2], HOLE[k])
@@ -107,7 +107,7 @@ def draw(ax, m, x0, ppm):
     for x, y in slots(m):
         ax.add_patch(FancyBboxPatch((x0+x-1.0, y), 2.0, 0.0, boxstyle="round,pad=1.6", fc="#d9d6d0", ec="none", zorder=3))
     T = lambda t, x, y, s: ax.text(x0+x, y, t, color="white", ha="center", va="center", fontsize=s*ppm*1.45, fontweight="bold", family="DejaVu Sans", zorder=5)
-    if m["title"]: T(m["title"], W/2, 3.0, 2.0)
+    if m["title"]: T(m["title"], W/2, 3.0, 2.4)
     for e in m["E"]:
         k = e[0]
         if k == "jack":
@@ -157,6 +157,41 @@ def preview(mods, path, mm_px=9.0):
     for m in mods: draw(ax, m, x, ppm); x += m["W"] + 0.34
     fig.savefig(path, facecolor=fig.get_facecolor()); plt.close(fig)
 
+def gabarits(mods, path):
+    # Gabarits papier 1:1 (Letter), à imprimer à 100 % : contour, trous avec croix de centrage, découpes.
+    from matplotlib.backends.backend_pdf import PdfPages
+    PW, PH = 215.9, 279.4; MX, MY, GAP = 15.0, 22.0, 14.0
+    pages, cur, y = [], [], MY + 8
+    for m in mods:
+        if y + H1U > PH - 15: pages.append(cur); cur, y = [], MY + 8
+        cur.append((m, y)); y += H1U + GAP
+    pages.append(cur)
+    with PdfPages(path) as pdf:
+        for n, page in enumerate(pages):
+            fig = plt.figure(figsize=(PW / 25.4, PH / 25.4))
+            ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, PW); ax.set_ylim(PH, 0); ax.axis("off")
+            ax.text(MX, 10, f"ocTavio 1U - gabarits 1:1 ({n+1}/{len(pages)}) - imprimer à 100 % (taille réelle, sans « ajuster à la page »)", fontsize=8, va="center")
+            ax.plot([MX, MX + 100], [15, 15], color="k", lw=0.8)
+            for t in (0, 50, 100): ax.plot([MX + t] * 2, [13.5, 16.5], color="k", lw=0.8)
+            ax.text(MX + 102, 15, "contrôle : cette ligne doit mesurer 100 mm", fontsize=6.5, va="center")
+            for m, oy in page:
+                X = lambda v: MX + v; Y = lambda v: oy + v
+                ax.add_patch(Rectangle((X(0), Y(0)), m["W"], H1U, fc="none", ec="k", lw=0.6))
+                ax.text(X(0), Y(-2.2), f"{m['title'] or 'USB'}  -  {m['hp']} HP  -  {m['W']} x {H1U} mm" + ("  (x2)" if m["key"] == "VCA1U" else ""), fontsize=7, va="center", fontweight="bold")
+                def hole(x, y, d):
+                    ax.add_patch(Circle((X(x), Y(y)), d / 2, fc="none", ec="k", lw=0.4))
+                    ax.plot([X(x) - d/2 - 1, X(x) + d/2 + 1], [Y(y)] * 2, color="#888", lw=0.25); ax.plot([X(x)] * 2, [Y(y) - d/2 - 1, Y(y) + d/2 + 1], color="#888", lw=0.25)
+                for x, y in slots(m):
+                    ax.add_patch(FancyBboxPatch((X(x) - 1.0, Y(y)), 2.0, 0.0, boxstyle="round,pad=1.6", fc="none", ec="k", lw=0.4))
+                for e in m["E"]:
+                    k = e[0]
+                    if k in HOLE: hole(e[1], e[2], HOLE[k])
+                    elif k == "hole": hole(e[1], e[2], e[3])
+                    elif k == "rect":
+                        _, cx, cy, w, h = e; ax.add_patch(Rectangle((X(cx - w/2), Y(cy - h/2)), w, h, fc="none", ec="k", lw=0.4, hatch="////"))
+                    elif k == "text": ax.text(X(e[2]), Y(e[3]), e[1], fontsize=e[4] * 2.0, color="#aaa", ha="center", va="center")
+            pdf.savefig(fig); plt.close(fig)
+
 if __name__ == "__main__":
     for m in MODS:
         d = os.path.join(ROOT, m["key"]); os.makedirs(d, exist_ok=True)
@@ -165,4 +200,5 @@ if __name__ == "__main__":
     row1 = [K[k] for k in ("USB", "SCOPE", "NOISE1U", "VCA1U", "VCA1U", "FX1U", "MULT1U", "OUT1U")]
     preview(row1, os.path.join(ROOT, "apercu-rangee-1U.png"), 9.0)
     preview([m for m in MODS if m["key"] == "ATT1U"], os.path.join(ROOT, "ATT1U", "apercu-facade-att1u.png"), 14.0)
+    gabarits([K[k] for k in ("USB", "SCOPE", "NOISE1U", "VCA1U", "FX1U", "MULT1U", "OUT1U", "ATT1U")], os.path.join(ROOT, "gabarits-1U-1-1.pdf"))
     print("HP rangée :", sum(m["hp"] for m in row1))
