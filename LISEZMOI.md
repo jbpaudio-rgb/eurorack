@@ -32,6 +32,9 @@ Standards communs : alimentation Eurorack 10 broches (−12 V = bande rouge), ja
 - Logo ocTavio 16 mm de large en bas, bandes argent sur les côtés, lignes de cadre grises façon Moog
 
 
+## 1U (format Intellijel)
+- `1U/` : façades 1U au style ocTavio (USB, SCOPE, NOISE TOOLS, DUAL VCA, STEREO FX, MULT, OUTPUT, ATT / INV), aperçu de la rangée de 104 HP, générateur `1U/outils/gen1u.py`. Positions relevées sur captures : à mesurer sur les vrais modules avant fabrication.
+
 ## Fabrication
 - **VCO** : dossier `VCO/FABRICATION` (ou `VCO/OCTAVIO-VCO-FABRICATION.zip`) : Gerbers de la carte 4 couches routée et de la façade aluminium, fichiers d'assemblage JLCPCB, liste d'achat (jacks, pots, boutons, câble) et guide pas à pas.
 - `outils/` : les scripts qui produisent ces fichiers (export Freerouting, Gerbers, vérification des liaisons et des écartements).
