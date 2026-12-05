@@ -137,6 +137,23 @@ soicw("Package_SO:SOIC-24W_7.5x15.4mm_P1.27mm", 24)
 FP["Package_TO_SOT_SMD:SOT-223-3_TabPin2"] = dict(
     pads=[_smd("1", -2.3, 3.15, 1.0, 2.0), _smd("2", 0, 3.15, 1.0, 2.0), _smd("3", 2.3, 3.15, 1.0, 2.0), _smd("2", 0, -3.15, 3.3, 2.0)],
     gfx=_rect(-3.35, -1.8, 3.35, 1.8, "Fab"), attr="smd", ref_y=-4.8)
+def tssop(name, n, body_w=4.4):
+    half = n // 2
+    pads = []
+    y0 = -(half - 1) * 0.65 / 2
+    for i in range(half):
+        pads.append(_smd(str(i + 1), -2.8625, y0 + i * 0.65, 1.475, 0.45))
+    for i in range(half):
+        pads.append(_smd(str(half + i + 1), 2.8625, -y0 - i * 0.65, 1.475, 0.45))
+    L = half * 0.65 / 2 + 0.4
+    FP[name] = dict(pads=pads, gfx=_rect(-body_w / 2, -L, body_w / 2, L, "Fab") + [("circle", -3.9, y0 - 0.6, 0.2, "SilkS")],
+                    attr="smd", ref_y=-L - 1.2)
+tssop("Package_SO:TSSOP-14_4.4x5mm_P0.65mm", 14)
+tssop("Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm", 20)
+# 3.2 x 2.5 mm 4-pad crystal oscillator : 1 = OE, 2 = GND, 3 = OUT, 4 = VDD
+FP["octavio_mu:Oscillator_3225_4Pin_3.2x2.5mm"] = dict(
+    pads=[_smd("1", -1.1, 0.85, 1.4, 1.2), _smd("2", 1.1, 0.85, 1.4, 1.2), _smd("3", 1.1, -0.85, 1.4, 1.2), _smd("4", -1.1, -0.85, 1.4, 1.2)],
+    gfx=_rect(-1.6, -1.25, 1.6, 1.25, "Fab") + [("circle", -2.3, 1.6, 0.15, "SilkS")], attr="smd", ref_y=-2.3)
 # 6 mm tactile switch, tall actuator through the panel (pins 1-2 / 3-4 connected inside)
 FP["octavio_mu:Tactile_6mm_THT_Panel"] = dict(
     pads=[_tht("1", -3.25, -2.25, 1.8, 1.0, "rect"), _tht("2", 3.25, -2.25, 1.8, 1.0), _tht("3", -3.25, 2.25, 1.8, 1.0), _tht("4", 3.25, 2.25, 1.8, 1.0)],

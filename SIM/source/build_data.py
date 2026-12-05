@@ -152,10 +152,13 @@ M.append(dict(id='sim', name='SIM', w=SW, holes=holes, logo=[SW / 2 - 8, 119.859
     ctl=[dict(t='scope', x=3.0, y=12.0, w=SW - 6.0, h=34.0),
          K('tempo', 8.6, 60.0, 0.8, 0.45, 'TEMPO'), dict(t='button', id='seq', label='SEQ', x=SW / 2, y=60.0, v=1), K('volume', 31.7, 60.0, 0.8, 0.5, 'VOLUME'),
          J('cv', 10.1, 83.0, 'out'), J('gate', 30.2, 83.0, 'out'), J('audio', 10.1, 103.0, 'in'), J('scope', 30.2, 103.0, 'in')]))
+# ---- STEREO REVERB (20 HP) : panel and controls in stereo_data.py
+import sys; sys.path.insert(0, W + 'sim'); from stereo_data import stereoreverb
+M.insert(len(M) - 1, stereoreverb())
 # ---- default rack : two rows of 104 HP, every module, 3 VCO, 2 AD, 1 ADSR
 LAYOUT = [['vco', 'vco2', 'vco3', 'mix', 'vcf', 'vca', 'ad', 'adsr', 'att', 'mult', 'sim', 'mix2'],
           ['cx', 'stg', 'lfo', 'nt', 'vcf2', 'vca2', 'ad2'],
-          ['rev', 'shl', 'ring']]
+          ['rev', 'shl', 'ring', 'prl']]
 PATCH = [
     # voice 1 : keyboard / SIM sequence -> 3 VCO (8', detuned 8', sub 16') -> MIX -> VCF -> VCA (ADSR)
     ['sim', 'cv', 'vco', 'voct'], ['sim', 'cv', 'vco2', 'voct'], ['sim', 'cv', 'vco3', 'voct'],
@@ -176,7 +179,9 @@ PATCH = [
     # new modules : ring mod into MIX 4, random LAG on the reverb amount, MIX 2 -> SPRING REVERB -> speaker
     ['vco2', 'tri', 'ring', 'x'], ['vco3', 'sine', 'ring', 'y'], ['ring', 'ring', 'mix', 'in4'],
     ['shl', 'lag', 'rev', 'mixcv'],
-    ['mix2', 'out', 'rev', 'in'], ['rev', 'out', 'sim', 'audio'], ['rev', 'out', 'sim', 'scope']]
+    ['mix2', 'out', 'rev', 'in'],
+    # STEREO REVERB after the spring reverb, pre-delay synced on STAGES
+    ['rev', 'out', 'prl', 'inl'], ['prl', 'outl', 'sim', 'audio'], ['prl', 'outl', 'sim', 'scope'], ['stg', 'gate', 'prl', 'clock']]
 PARAMS = {'vco.range': 3, 'vco2.range': 3, 'vco2.fine': 0.53, 'vco2.width': 0.3, 'vco3.range': 2, 'vco.pwm': 0.3, 'vco2.pwm': 0.25,
           'mix.l1': 0.55, 'mix.l2': 0.45, 'mix.l3': 0.6,
           'vcf.freq': 0.38, 'vcf.emph': 0.5, 'vcf.contour': 0.55, 'vcf.fcv': 0.25, 'vcf.ecv': 0.2,
@@ -186,7 +191,7 @@ PARAMS = {'vco.range': 3, 'vco2.range': 3, 'vco2.fine': 0.53, 'vco2.width': 0.3,
           'lfo.s1': 0, 'lfo.s2': 0, 'lfo.s3': 0, 'lfo.s4': 0, 'lfo.f1': 0.5, 'lfo.f2': 0.2, 'lfo.f3': 0.7, 'lfo.f4': 0.1,
           'lfo.w1': 0.0, 'lfo.w2': 0.25, 'lfo.w3': 0.5, 'lfo.w4': 0.0,
           'att.s1': 1, 'att.a1': 0.8, 'att.s2': 0, 'att.a2': 0.65, 'nt.rate': 0.45, 'nt.slew': 0.55,
-          'mix.l4': 0.25, 'rev.mix': 0.42, 'rev.cv': 0.25, 'rev.drive': 0.55, 'rev.tone': 0.55, 'shl.rate': 0.3, 'shl.rise': 0.55, 'shl.fall': 0.6}
+          'mix.l4': 0.25, 'rev.mix': 0.3, 'prl.mix': 0.4, 'rev.cv': 0.25, 'rev.drive': 0.55, 'rev.tone': 0.55, 'shl.rate': 0.3, 'shl.rise': 0.55, 'shl.fall': 0.6}
 logo = 'data:image/png;base64,' + base64.b64encode(open(W + 'logo_white.png', 'rb').read()).decode()
 json.dump(dict(modules=M, patch=PATCH, layout=LAYOUT, params=PARAMS, logo=logo), open(W + 'sim/data.json', 'w'))
 print([ (m['id'], len(m['lines']), len(m['text'])) for m in M])

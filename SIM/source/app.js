@@ -2,7 +2,7 @@ const DATA = __DATA__;
 const $ = s => document.querySelector(s);
 const PH = 128.5, MX = 1.2, MY = 4.5, HPMM = 5.08, ROWHP = 104, GAPY = 5;
 const ROWW = ROWHP * HPMM, TW = ROWW + 2 * MX, RH = PH + 2 * MY;
-const HP = { vco: 12, mix: 8, vcf: 10, vca: 6, ad: 6, adsr: 8, cx: 30, stg: 30, lfo: 12, nt: 10, att: 8, mult: 4, sim: 8, shl: 8, ring: 8, rev: 10 };
+const HP = { vco: 12, mix: 8, vcf: 10, vca: 6, ad: 6, adsr: 8, cx: 30, stg: 30, lfo: 12, nt: 10, att: 8, mult: 4, sim: 8, shl: 8, ring: 8, rev: 10, prl: 20 };
 const DESC = {
   vco: 'Oscillateur façon 921 : RANGE LO à 2′, 4 formes d’onde, FM, PWM, sync et sortie BLEND.',
   mix: 'Mixeur 4 entrées façon CP3, MASTER GAIN avec saturation douce, OUT et −OUT.',
@@ -19,6 +19,7 @@ const DESC = {
   shl: 'S&H / LAG : S&H / T&H (entrée = bruit, TRIG = horloge RATE par défaut), sorties NOISE, CLOCK, GATE aléatoire, LAG à RISE et FALL séparés (entrée = S&H par défaut).',
   ring: 'RING MOD : multiplicateur MC1496, niveaux X et Y (Y haut = son plus dur), MIX DRY → RING, Y vide = +5 V (le module devient un VCA).',
   rev: 'SPRING REVERB : vraie cuve à ressorts, DRIVE avec LED PEAK, TONE, MIX commandé en tension (MIX CV), boucle SEND / RETURN, sortie WET.',
+  prl: 'STEREO REVERB : réverbe stéréo d’après celle du Beads (même code que le firmware), modèles HALL / PLATE / ROOM / BEADS, SIZE, DECAY, PRE-DELAY (calé sur CLOCK si une horloge arrive), DAMP, LOW CUT, DIFFUSION, MOD, WIDTH, MIX, FREEZE (bouton + porte), 8 entrées CV. Le haut-parleur du simulateur est mono : OUT L seulement.',
   sim: 'Outil du simulateur : séquence, CV/GATE du clavier, sortie son et oscilloscope.',
 };
 const TYPE = {}; DATA.modules.forEach(m => TYPE[m.id] = m);
@@ -193,6 +194,16 @@ function fmt(key, v) {
   const id = key.split('.')[0], t = L.mods[id] ? L.mods[id].type : id, k = t + '.' + key.split('.')[1];
   switch (k) {
     case 'vco.range': return NAMES[v];
+    case 'prl.model': return ['HALL', 'PLATE', 'ROOM', 'BEADS'][v];
+    case 'prl.freeze': return v ? 'figée' : 'libre';
+    case 'prl.size': { const sm = [[.35, 2.4], [.3, 2], [.4, 2.6], [.25, 3]][PARAMS[key.split('.')[0] + '.model'] || 0]; return '×' + (sm[0] * Math.pow(sm[1] / sm[0], v)).toFixed(2); }
+    case 'prl.decay': { const r = [[.4, 30], [.3, 20], [.15, 6], [.3, 25]][PARAMS[key.split('.')[0] + '.model'] || 0]; return 'RT60 ' + tm(r[0] * Math.pow(r[1] / r[0], v)); }
+    case 'prl.pre': return tm(0.5 * v * v) + ' (libre)';
+    case 'prl.damp': { const r = [[1500, 18000], [3000, 20000], [1200, 16000], [1000, 16000]][PARAMS[key.split('.')[0] + '.model'] || 0], f = r[0] * Math.pow(r[1] / r[0], v); return f < 1000 ? Math.round(f) + ' Hz' : (f / 1000).toFixed(1) + ' kHz'; }
+    case 'prl.locut': { const f = 20 * Math.pow(50, v); return Math.round(f) + ' Hz'; }
+    case 'prl.rate': { const f = 0.05 * Math.pow(100, v); return f.toFixed(f < 1 ? 2 : 1) + ' Hz'; }
+    case 'prl.width': return v < .02 ? 'MONO' : Math.round(v * 200) + ' %';
+    case 'prl.mix': return 'humide ' + pc(v);
     case 'vco.fine': { const st = (v - .5) * 12; return (st >= 0 ? '+' : '') + st.toFixed(1) + ' demi-tons'; }
     case 'vco.width': return 'rapport ' + Math.round(5 + 90 * v) + ' %';
     case 'vco.blend': { const p = v * 3, i = Math.min(2, Math.floor(p)), f = p - i; return f < .02 ? WAVES[i] : f > .98 ? WAVES[i + 1] : WAVES[i] + ' → ' + WAVES[i + 1] + ' ' + Math.round(f * 100) + ' %'; }
@@ -402,7 +413,7 @@ function bindPanelDrag(g, id) {
 function setMove(on) { moveMode = on; svg.classList.toggle('move', on); $('#mvled').classList.toggle('on', on); build(); if (on) toast('Glisse un module pour le déplacer'); }
 $('#bMove').onclick = () => setMove(!moveMode);
 const lib = $('#lib'), libCards = $('#libCards');
-['vco', 'cx', 'mix', 'vcf', 'vca', 'ad', 'adsr', 'stg', 'sim'].forEach(t => {
+['vco', 'cx', 'mix', 'vcf', 'vca', 'ad', 'adsr', 'stg', 'lfo', 'nt', 'shl', 'att', 'mult', 'ring', 'rev', 'prl', 'sim'].forEach(t => {
   const b = document.createElement('button'); b.className = 'mc';
   b.innerHTML = `<span class="t"><b>${TYPE[t].name}</b><u>${HP[t]} HP</u></span><p>${DESC[t]}</p>`;
   b.onclick = () => { lib.hidden = true; addModule(t); };
