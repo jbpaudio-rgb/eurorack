@@ -15,7 +15,7 @@ LOGO = np.array(Image.open(os.path.join(ROOT, "..", "logo-ocTavio.png")).convert
 LOGO_W = 10.0
 STRIP = (0.3, 1.6)
 BANDES = False      # bandes argent sur les côtés : retirées (façades tout en noir)
-HOLE = dict(jack=6.2, pot=7.2, led=3.2, btn=5.4, enc=7.2)   # perçages ronds (mm)
+HOLE = dict(jack=6.2, pot=7.5, led=3.2, btn=5.4, enc=7.2)   # perçages ronds (mm) ; potards 9 mm à écrou : 7,5 mm (un peu de jeu)
 TOG_DD = (5.4, 4.3)   # inverseurs 1U : trou « double-D » (Ø 5,4 mm, méplats haut/bas à 4,3 mm), relevé sur une façade Quadratt
 def dd_points(x, y, D=TOG_DD[0], F=TOG_DD[1], n=24):
     r = D / 2; a0 = math.asin(F / 2 / r); P = []
