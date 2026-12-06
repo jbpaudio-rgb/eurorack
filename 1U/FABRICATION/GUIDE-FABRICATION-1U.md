@@ -14,8 +14,8 @@ Un fichier zip par façade (5 fichiers dedans : cuivre, masque, sérigraphie, co
 | octavio-1u-att1u-facade-gerber.zip | ATT / INV | 141,9 × 39,65 |
 
 ## Options (pour chaque zip)
-- *Base material* **Aluminum**, *Layers* **1**, *Thickness* **1,6 mm**
-- *Solder mask* **Black** (ou **Matte black** si JLC le propose), *Silkscreen* **White**, *Surface finish* **HASL lead free**
+- *Base material* **FR-4** (moins cher que l'aluminium, très courant pour les façades Eurorack), *Layers* **2**, *Thickness* **1,6 mm**
+- *Solder mask* **Matte black** (sinon Black), *Silkscreen* **White**, *Surface finish* **HASL lead free**
 - Façades tout en noir : pas de bandes argent sur les côtés, aucun cuivre visible sur le devant
 - Les découpes de l'écran (SCOPE) et de l'USB sont dans le contour : JLC les fraise (coins arrondis d'environ 0,5 mm, sans importance ici).
 
