@@ -15,7 +15,8 @@ Un fichier zip par façade (5 fichiers dedans : cuivre, masque, sérigraphie, co
 
 ## Options (pour chaque zip)
 - *Base material* **Aluminum**, *Layers* **1**, *Thickness* **1,6 mm**
-- *Solder mask* **Black**, *Silkscreen* **White**, *Surface finish* **HASL lead free** (les bandes des côtés sortent argentées)
+- *Solder mask* **Black** (ou **Matte black** si JLC le propose), *Silkscreen* **White**, *Surface finish* **HASL lead free**
+- Façades tout en noir : pas de bandes argent sur les côtés, aucun cuivre visible sur le devant
 - Les découpes de l'écran (SCOPE) et de l'USB sont dans le contour : JLC les fraise (coins arrondis d'environ 0,5 mm, sans importance ici).
 
 ## Avant de commander

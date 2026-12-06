@@ -1,6 +1,6 @@
 # ocTavio 1U (format Intellijel)
 
-Façades 1U dans le style ocTavio : alu noir, lettrage blanc, bandes argent sur les côtés, cadres gris façon Moog, logo ocTavio en bas.
+Façades 1U dans le style ocTavio : circuit imprimé noir, lettrage blanc, cadres façon Moog, logo ocTavio en bas. Sans bandes argent sur les côtés (`BANDES = False` dans `outils/gen1u.py`).
 
 | Dossier | Façade | HP |
 |---|---|---|

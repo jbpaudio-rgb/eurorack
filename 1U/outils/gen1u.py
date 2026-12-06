@@ -14,6 +14,7 @@ from matplotlib.colors import LinearSegmentedColormap
 LOGO = np.array(Image.open(os.path.join(ROOT, "..", "logo-ocTavio.png")).convert("RGBA"))[:, :, 3] > 128
 LOGO_W = 10.0
 STRIP = (0.3, 1.6)
+BANDES = False      # bandes argent sur les côtés : retirées (façades tout en noir)
 HOLE = dict(jack=6.2, pot=7.2, tog=6.5, led=3.2, btn=5.4, enc=7.2)   # perçages (mm), mêmes valeurs que les modules 3U ocTavio
 OX = OY = 100.0
 TRI = {"down": [(-0.8, -0.6), (0.8, -0.6), (0, 0.7)], "right": [(-0.6, -0.8), (-0.6, 0.8), (0.7, 0)]}
@@ -65,7 +66,7 @@ def kicad(m, out):
         L.append(f'  (gr_text {q(t)} (at {f(OX+x)} {f(OY+y)} 0) (layer "F.SilkS") (uuid {q(U())}) (effects (font (size {f(s)} {f(s)}) (thickness {f(round(s*0.2,3))}))))')
     L.append(f'  (gr_rect (start {f(OX)} {f(OY)}) (end {f(OX+W)} {f(OY+H1U)}) (stroke (width 0.1) (type default)) (fill none) (layer "Edge.Cuts") (uuid {q(U())}))')
     for x, y in slots(m): npth(x, y, 3.2, (5.2, 3.2))
-    for x0, x1 in ((STRIP[0], STRIP[1]), (W - STRIP[1], W - STRIP[0])):
+    for x0, x1 in (((STRIP[0], STRIP[1]), (W - STRIP[1], W - STRIP[0])) if BANDES else ()):
         for lay in ("F.Cu", "F.Mask"): frect(x0, 0.3, x1, H1U - 0.3, lay)
     if m["title"]: txt(m["title"], W / 2, 3.0, title_size(m))
     for e in m["E"]:
@@ -114,7 +115,7 @@ ALU = LinearSegmentedColormap.from_list("al", ["#8d8d8d", "#e6e6e6", "#9c9c9c"])
 def draw(ax, m, x0, ppm):
     W = m["W"]
     ax.add_patch(Rectangle((x0, 0), W, H1U, fc="#111111", ec="#555", lw=0.4))
-    for a, b in ((STRIP[0]-0.3, STRIP[1]), (W-STRIP[1], W-STRIP[0]+0.3)):
+    for a, b in (((STRIP[0]-0.3, STRIP[1]), (W-STRIP[1], W-STRIP[0]+0.3)) if BANDES else ()):
         ax.imshow(np.linspace(0, 1, 32).reshape(1, -1), extent=(x0+a, x0+b, H1U, 0), cmap=ALU, aspect="auto", zorder=2)
     for x, y in slots(m):
         ax.add_patch(FancyBboxPatch((x0+x-1.0, y), 2.0, 0.0, boxstyle="round,pad=1.6", fc="#d9d6d0", ec="none", zorder=3))
