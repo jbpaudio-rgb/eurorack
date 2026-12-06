@@ -8,7 +8,7 @@ import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from modules1u import MODS, H1U
-from gen1u import slots, logo_pos, title_size, HOLE, TRI, LOGO, LOGO_W, STRIP
+from gen1u import slots, logo_pos, title_size, HOLE, TRI, LOGO, LOGO_W, STRIP, TOG_DD, dd_points
 import numpy as np
 from matplotlib.textpath import TextPath
 from matplotlib.font_manager import FontProperties
@@ -29,6 +29,7 @@ def holes(m):
     H = [("slot", x, y, SLOT[0], SLOT[1]) for x, y in slots(m)]
     for e in m["E"]:
         if e[0] in HOLE: H.append(("circle", e[1], e[2], HOLE[e[0]]))
+        elif e[0] == "tog": H.append(("dd", e[1], e[2], TOG_DD[0], TOG_DD[1]))
         elif e[0] == "hole": H.append(("circle", e[1], e[2], e[3]))
         elif e[0] == "rect": H.append(("rect", e[1], e[2], e[3], e[4]))
     return H
@@ -86,6 +87,7 @@ def dxf(m, path):
     msp.add_lwpolyline([(0, 0), (W, 0), (W, H1U), (0, H1U)], close=True, dxfattribs=at)
     for h in holes(m):
         if h[0] == "circle": msp.add_circle((h[1], Y(h[2])), h[3] / 2, dxfattribs=at)
+        elif h[0] == "dd": msp.add_lwpolyline([(a, Y(b)) for a, b in dd_points(h[1], h[2])], close=True, dxfattribs=at)
         elif h[0] == "slot":
             _, x, y, w, hh = h; r = hh / 2; a = w / 2 - r; yy = Y(y)
             msp.add_lwpolyline([(x - a, yy - r, 0), (x + a, yy - r, 1), (x + a, yy + r, 0), (x - a, yy + r, 1)], format="xyb", close=True, dxfattribs=at)
@@ -103,6 +105,7 @@ def step(m, path):
     for h in holes(m):
         x, y = h[1], H1U - h[2]
         if h[0] == "circle": cut = cq.Workplane("XY").center(x, y).circle(h[3] / 2).extrude(T_ALU)
+        elif h[0] == "dd": cut = cq.Workplane("XY").polyline([(a, H1U - b) for a, b in dd_points(h[1], h[2])]).close().extrude(T_ALU)
         elif h[0] == "slot": cut = cq.Workplane("XY").center(x, y).slot2D(h[3], h[4]).extrude(T_ALU)
         else: cut = cq.Workplane("XY").center(x, y).rect(h[3], h[4]).extrude(T_ALU).edges("|Z").fillet(R_CUT)
         wp = wp.cut(cut)
@@ -139,6 +142,7 @@ def plan(m, path, process):
     H = holes(m)
     for i, h in enumerate(H):
         if h[0] == "circle": ax.add_patch(Circle((h[1], h[2]), h[3]/2, fc="white", ec="k", lw=0.6))
+        elif h[0] == "dd": ax.add_patch(matplotlib.patches.Polygon(dd_points(h[1], h[2]), fc="white", ec="k", lw=0.6))
         elif h[0] == "slot": ax.add_patch(FancyBboxPatch((h[1] - (h[3]-h[4])/2, h[2]), h[3]-h[4], 0, boxstyle=f"round,pad={h[4]/2}", fc="white", ec="k", lw=0.6))
         else: ax.add_patch(Rectangle((h[1]-h[3]/2, h[2]-h[4]/2), h[3], h[4], fc="white", ec="k", lw=0.6))
         ax.text(h[1], h[2], str(i + 1), ha="center", va="center", fontsize=5, color="#c00000", fontweight="bold", zorder=9)
@@ -149,6 +153,7 @@ def plan(m, path, process):
     rows = []
     for i, h in enumerate(H):
         if h[0] == "circle": rows.append((i + 1, f"{h[1]:.2f}", f"{h[2]:.2f}", f"Ø {h[3]:.1f}"))
+        elif h[0] == "dd": rows.append((i + 1, f"{h[1]:.2f}", f"{h[2]:.2f}", f"double-D Ø{h[3]:.1f}, flats {h[4]:.1f}"))
         elif h[0] == "slot": rows.append((i + 1, f"{h[1]:.2f}", f"{h[2]:.2f}", f"slot {h[3]:.1f} x {h[4]:.1f}"))
         else: rows.append((i + 1, f"{h[1]:.2f}", f"{h[2]:.2f}", f"rect cutout {h[3]:.1f} x {h[4]:.1f} R{R_CUT:.0f}"))
     n = len(rows); cols = 2 if n > 12 else 1; per = math.ceil(n / cols)
@@ -205,6 +210,7 @@ def art_dxf(m, path, with_print=True, with_strips=True):
     msp.add_lwpolyline([(0, 0), (W, 0), (W, H1U), (0, H1U)], close=True, dxfattribs=ref)
     for h in holes(m):
         if h[0] == "circle": msp.add_circle((h[1], Y(h[2])), h[3] / 2, dxfattribs=ref)
+        elif h[0] == "dd": msp.add_lwpolyline([(a, Y(b)) for a, b in dd_points(h[1], h[2])], close=True, dxfattribs=ref)
         elif h[0] == "slot":
             _, x, y, w, hh = h; r = hh / 2; a = w / 2 - r; yy = Y(y)
             msp.add_lwpolyline([(x - a, yy - r, 0), (x + a, yy - r, 1), (x + a, yy + r, 0), (x - a, yy + r, 1)], format="xyb", close=True, dxfattribs=ref)

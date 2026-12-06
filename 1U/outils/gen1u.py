@@ -15,7 +15,13 @@ LOGO = np.array(Image.open(os.path.join(ROOT, "..", "logo-ocTavio.png")).convert
 LOGO_W = 10.0
 STRIP = (0.3, 1.6)
 BANDES = False      # bandes argent sur les côtés : retirées (façades tout en noir)
-HOLE = dict(jack=6.2, pot=7.2, tog=5.3, led=3.2, btn=5.4, enc=7.2)   # perçages (mm) ; inverseurs 1U = sub-miniatures à canon M5 (5,3 mm)
+HOLE = dict(jack=6.2, pot=7.2, led=3.2, btn=5.4, enc=7.2)   # perçages ronds (mm)
+TOG_DD = (5.4, 4.3)   # inverseurs 1U : trou « double-D » (Ø 5,4 mm, méplats haut/bas à 4,3 mm), relevé sur une façade Quadratt
+def dd_points(x, y, D=TOG_DD[0], F=TOG_DD[1], n=24):
+    r = D / 2; a0 = math.asin(F / 2 / r); P = []
+    for a in np.linspace(-a0, a0, n): P.append((x + r * math.cos(a), y + r * math.sin(a)))
+    for a in np.linspace(math.pi - a0, math.pi + a0, n): P.append((x + r * math.cos(a), y + r * math.sin(a)))
+    return P   # polygone fermé (y vers le bas), méplats en haut et en bas
 OX = OY = 100.0
 TRI = {"down": [(-0.8, -0.6), (0.8, -0.6), (0, 0.7)], "right": [(-0.6, -0.8), (-0.6, 0.8), (0.7, 0)]}
 
@@ -72,6 +78,9 @@ def kicad(m, out):
     for e in m["E"]:
         k = e[0]
         if k in HOLE: npth(e[1], e[2], HOLE[k])
+        if k == "tog":
+            P = dd_points(e[1], e[2])
+            for (a, b), (c, d) in zip(P, P[1:] + P[:1]): ln(a, b, c, d, layer="Edge.Cuts", w=0.1)
         if k == "hole": npth(e[1], e[2], e[3])
         elif k == "rect":   # découpe rectangulaire (écran, USB)
             _, cx, cy, w, h = e
@@ -135,7 +144,7 @@ def draw(ax, m, x0, ppm):
         elif k == "enc":
             ax.add_patch(Circle((x0+e[1], e[2]), 6.4, fc="#151515", ec="#777", lw=0.6, zorder=4)); ax.add_patch(Circle((x0+e[1], e[2]), 4.6, fc="#2a2a2a", ec="#555", lw=0.4, zorder=4))
         elif k == "tog":
-            ax.add_patch(Circle((x0+e[1], e[2]), 2.6, fc="#9a9a9a", ec="#666", lw=0.4, zorder=4)); ax.plot([x0+e[1]]*2, [e[2], e[2]-3.0], color="#ddd", lw=2.2, solid_capstyle="round", zorder=5)
+            ax.add_patch(Polygon([(x0+a, b) for a, b in dd_points(e[1], e[2])], fc="#9a9a9a", ec="#666", lw=0.4, zorder=4)); ax.plot([x0+e[1]]*2, [e[2], e[2]-3.0], color="#ddd", lw=2.2, solid_capstyle="round", zorder=5)
         elif k == "led":
             ax.add_patch(Circle((x0+e[1], e[2]), 1.6, fc="#c0282d", ec="#666", lw=0.4, zorder=4))
         elif k == "btn":
@@ -199,6 +208,9 @@ def gabarits(mods, path):
                 for e in m["E"]:
                     k = e[0]
                     if k in HOLE: hole(e[1], e[2], HOLE[k])
+                    if k == "tog":
+                        ax.add_patch(Polygon([(X(a), Y(b)) for a, b in dd_points(e[1], e[2])], fc="none", ec="k", lw=0.4))
+                        ax.plot([X(e[1]) - 3.7, X(e[1]) + 3.7], [Y(e[2])] * 2, color="#888", lw=0.25); ax.plot([X(e[1])] * 2, [Y(e[2]) - 3.2, Y(e[2]) + 3.2], color="#888", lw=0.25)
                     elif k == "hole": hole(e[1], e[2], e[3])
                     elif k == "rect":
                         _, cx, cy, w, h = e; ax.add_patch(Rectangle((X(cx - w/2), Y(cy - h/2)), w, h, fc="none", ec="k", lw=0.4, hatch="////"))

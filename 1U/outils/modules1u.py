@@ -103,17 +103,17 @@ jack(m, 7.1, 13.8, "L", 8.2); jack(m, 7.1, 26.1, "R", 32.2); arrow(m, 7.1, 19.95
 led(m, 15.9, 18.3); led(m, 15.9, 22.3)          # LED 3 mm, 4,0 mm entre les centres
 pot(m, 27.25, 20.2, ("L + R",), ly=31.0)
 
-# ---------------------------------------------------------------- ATT / INV x4, 28 HP  (relevé sur le dessin complet de la façade)
+# ---------------------------------------------------------------- ATT / INV x4, 28 HP  (trous relevés sur une vraie façade de remplacement « Quadratt »)
 m = mod("ATT1U", "ATT / INV", 28)
-for tx, kx, n in ((9.6, 10.8, "A"), (31.8, 32.7, "B"), (53.8, 54.7, "C"), (75.7, 76.9, "D")):
-    tog(m, tx, 11.4)
-    text(m, "UNI", tx - 5.2, 7.2, 1.1); text(m, "-/+", tx + 5.2, 7.2, 1.1)
-    line(m, (tx - 5.2, 8.2), (tx - 5.2, 9.4), (tx - 3.3, 9.4)); line(m, (tx + 5.2, 8.2), (tx + 5.2, 9.4), (tx + 3.3, 9.4))
-    pot(m, kx, 24.1, (n,), ly=32.35, r1=6.9, r2=7.5)
-for x in (21.25, 43.3, 65.0): vsep(m, x, 5.4, 35.2)
-xs = (93.5, 107.55, 121.55, 135.5)
+for tx, kx, n in ((9.9, 9.85, "A"), (31.8, 31.75, "B"), (53.7, 53.7, "C"), (75.9, 75.8, "D")):
+    tog(m, tx, 11.15)
+    text(m, "UNI", tx - 5.3, 7.2, 1.1); text(m, "-/+", tx + 5.3, 7.2, 1.1)
+    line(m, (tx - 5.3, 8.2), (tx - 5.3, 9.0), (tx - 3.3, 9.0)); line(m, (tx + 5.3, 8.2), (tx + 5.3, 9.0), (tx + 3.3, 9.0))
+    pot(m, kx, 22.25, (n,), ly=31.6, r1=6.9, r2=7.5)
+for x in (21.0, 42.85, 64.85): vsep(m, x, 5.4, 35.2)
+xs = (93.2, 107.35, 121.45, 135.55)
 for x, n in zip(xs, "ABCD"):
-    jack(m, x, 13.85, n, 7.25); arrow(m, x, 19.7)
-    m["E"].append(("jack", x, 25.55)); m["E"].append(("box", x - 4.4, 21.25, x + 4.4, 29.85))
-for a, b in zip(xs, xs[1:]): arrow(m, (a + b) / 2, 25.55, "right")
-text(m, "OUT", 114.5, 31.9)
+    jack(m, x, 14.6, n, 8.3); arrow(m, x, 20.5)
+    m["E"].append(("jack", x, 26.6)); m["E"].append(("box", x - 4.4, 22.2, x + 4.4, 31.0))
+for a, b in zip(xs, xs[1:]): arrow(m, (a + b) / 2, 26.6, "right")
+text(m, "OUT", 114.4, 32.7)

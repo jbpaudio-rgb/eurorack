@@ -276,6 +276,9 @@ def edge(M, oy, path):
     for (x0, y0, x1, y1) in M["edges"]:
         for a, b, c, d in ((x0, y0, x1, y0), (x1, y0, x1, y1), (x1, y1, x0, y1), (x0, y1, x0, y0)):
             g.line(a, b, c, d, 0.1)
+    for gfx in M["gfx"]:                                  # découpes en segments (ex. trous double-D des façades 1U)
+        if gfx[0] == "line" and gfx[1] == "Edge.Cuts":
+            g.line(gfx[2], gfx[3], gfx[4], gfx[5], 0.1)
     g.write(path)
 
 def drill(M, oy, path_pth, path_npth):
