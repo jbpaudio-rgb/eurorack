@@ -15,7 +15,7 @@ LOGO = np.array(Image.open(os.path.join(ROOT, "..", "logo-ocTavio.png")).convert
 LOGO_W = 10.0
 STRIP = (0.3, 1.6)
 BANDES = False      # bandes argent sur les côtés : retirées (façades tout en noir)
-HOLE = dict(jack=6.2, pot=7.2, tog=6.5, led=3.2, btn=5.4, enc=7.2)   # perçages (mm), mêmes valeurs que les modules 3U ocTavio
+HOLE = dict(jack=6.2, pot=7.2, tog=5.3, led=3.2, btn=5.4, enc=7.2)   # perçages (mm) ; inverseurs 1U = sub-miniatures à canon M5 (5,3 mm)
 OX = OY = 100.0
 TRI = {"down": [(-0.8, -0.6), (0.8, -0.6), (0, 0.7)], "right": [(-0.6, -0.8), (-0.6, 0.8), (0.7, 0)]}
 
