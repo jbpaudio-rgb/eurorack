@@ -41,7 +41,7 @@ IN 2,J7,Jack_3.5mm_Thonkiconn_PJ398SM,C9900080080,QingPu WQP-PJ301M-12 (Thonkico
 52k3 1% 0805,R76,R_0805_2012Metric,,SMT bottom - laisser JLC choisir (Basic de preference)
 21k5 1% 0805,R79,R_0805_2012Metric,,SMT bottom - laisser JLC choisir (Basic de preference)
 1k5 1% 0805,"R81,R83",R_0805_2012Metric,,SMT bottom - laisser JLC choisir (Basic de preference)
-220k 1% 0805,"R9,R62",R_0805_2012Metric,,SMT bottom - laisser JLC choisir (Basic de preference)
+220k 1% 0805,"R9,R62,R84,R85",R_0805_2012Metric,,SMT bottom - laisser JLC choisir (Basic de preference)
 10k B,"RV6,RV1,RV2,RV3,RV4,RV5",Pot_Alpha_9mm_Vertical,,"POT-R09V-10K (9 mm vertical, B10k) - THT (wave soldering) - laisser JLC choisir (Basic de preference)"
 TL074CDR,"U1,U2,U3",SOIC-14_3.9x8.7mm_P1.27mm,C12594,TL074CDR - SMT bottom
 LM13700MX/NOPB,"U4,U5",SOIC-16_3.9x9.9mm_P1.27mm,,LM13700MX/NOPB - SMT bottom - laisser JLC choisir (Basic de preference)

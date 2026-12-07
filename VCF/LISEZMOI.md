@@ -1,7 +1,8 @@
-# Octavio VCF — filtre ladder façon Moog, LP / BP / HP, Eurorack 10 HP (rev 0.3)
+# Octavio VCF — filtre ladder façon Moog, LP / BP / HP, Eurorack 10 HP (rev 0.4)
 
 ## Façade (de haut en bas)
 - **rev 0.3 : passage en 10 HP** pour donner de l'espace : colonnes plus larges, atténuateurs CONTOUR / FREQ CV / EMPH CV plus gros.
+- **rev 0.4 : ladder rééquilibré** (correction reprise du Little Moon, vérifiée là-bas en simulation SPICE) : la base gauche de Q1 voit R9 et R62 (220k) vers les entrées IN 1 / IN 2, qui sont à la masse quand rien n'est branché ; la base droite n'avait rien d'équivalent. Ce déséquilibre (≈ 1 % de la tension de polarisation LB0) donnait un décalage continu en sortie qui bouge avec FREQUENCY (sur le Little Moon : jusqu'à 1,2 V). **R84 + R85 (2 × 220k de la base droite à la masse)** rendent les deux côtés identiques. Même valeur que R9/R62, donc aucune nouvelle référence à acheter.
 - **VCF** entre les trous du haut
 - Bouton **LP → BP → HP** (en haut) : passe en continu du LP 24 dB au BP puis au HP
 - **FREQUENCY** (gros bouton 0–10) : coupure ≈ 20 Hz → ≈ 20 kHz
@@ -10,7 +11,7 @@
 - **IN 1**, **IN 2** (mélangées à l'entrée du ladder) et **OUT**
 
 ## Circuit
-- **Ladder à transistors 4 pôles** comme le 904A / Minimoog : Q1 paire d'entrée, Q2–Q4 étages, Q5 charge du haut (paires BC847DS), C11–C14 100 nF C0G, chaîne de polarisation R1–R6 découplée par C15–C19.
+- **Ladder à transistors 4 pôles** comme le 904A / Minimoog : Q1 paire d'entrée (bases chargées de façon symétrique : R9 + R62 à gauche, R84 + R85 à droite), Q2–Q4 étages, Q5 charge du haut (paires BC847DS), C11–C14 100 nF C0G, chaîne de polarisation R1–R6 découplée par C15–C19.
 - **Coupure** : convertisseur exponentiel (Q6 + U3C), somme FREQUENCY + FREQ CV + FM (U3A/U3B). Atténuateur FREQ CV à fond ≈ 1 V/oct (sans compensation thermique).
 - **Modes** : U1 lit la tension de chaque étage (amplis différentiels ×10 à haute impédance, 2,2 MΩ) : y0 (entrée), y1, y2, y4.
   - LP 24 dB = y4 (le son Moog), BP 12 dB = 2·y1 − 2·y2, HP 12 dB = y0 − 2·y1 + y2
