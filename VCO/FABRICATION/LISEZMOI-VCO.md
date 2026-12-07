@@ -1,7 +1,12 @@
-# Octavio VCO — oscillateur façon Moog 921, Eurorack 12 HP (rev 0.4)
+# Octavio VCO — oscillateur façon Moog 921, Eurorack 12 HP (rev 0.5)
 
 ## Façade (de haut en bas)
 - **rev 0.4 : passage en 12 HP** pour donner de l'espace : FREQUENCY et WIDTH en gros boutons gradués, FM / PWM / BLEND en boutons moyens, colonnes plus larges.
+- **rev 0.5 : corrections du cœur reprises du Little Moon** (vérifiées en simulation SPICE sur le Little Moon, qui a le même cœur ; pas re-simulées sur cette carte) :
+  - **comparateur de reset avec hystérésis** : l'entrée + de U1D ne lit plus la rampe directement mais le nœud CMPP (R96 10k depuis RAMP, C22 100p C0G depuis la sortie RSTQ, C23 330p C0G vers la masse). L'impulsion de reset se maintient assez longtemps pour vider complètement C10 au lieu de « bégayer » ;
+  - **JFET Q2 branché directement aux bornes de C10** (drain sur HFC au lieu de RAMP) : la décharge ne passe plus par RV8, la rampe repart bien de 0 V ;
+  - **RV9 (SINE) 10k au lieu de 1k** : il est branché entre +12 V et −12 V, le 1k y brûlait 24 mA (0,29 W, au-delà des 0,25 W du 3314J) ; le 10k n'en prend que 2,4 mA ;
+  - 3 pièces de plus (toutes **Basic** chez JLC : C25804, C14858, C1664) et RV9 = 3314J-1-103E (C36376). Carte re-routée localement, 0 connexion manquante, aucune nouvelle erreur DRC.
 - **VCO** entre les trous du haut
 - **RANGE** (sélecteur 6 positions comme le 921) : **LO, 32', 16', 8', 4', 2'** = −7, −2, −1, 0, +1, +2 octaves. 8' ≈ do central (≈ 262 Hz), LO ≈ 2 Hz (LFO).
 - **FREQUENCY** (± 6 demi-tons à l'intérieur de la plage, comme sur le Moog) et **WIDTH** (largeur du carré)
@@ -12,7 +17,7 @@
 - **RANGE** : échelle de résistances 0,1 % (R1, R2, R6, R48–R51) entre +12 V et −12 V qui donne exactement −7, −2, −1, 0, +1, +2 V ; le commutateur choisit un point, U2D le tamponne et l'envoie au convertisseur par R53 (100k 0,1 %). La justesse des octaves dépend de la précision des rails ±12 V (≈ 1 %), corrigeable avec FREQUENCY.
 - **Convertisseur exponentiel** 1 V/oct : U1A additionne 1V/OCT (R5 100k 0,1 %), RANGE, FREQUENCY et FM, et attaque la base du transistor de référence d'une paire appairée (Q1, BC847DS) ; U1B fixe le courant de référence (≈ 13 µA à 0 V).
   - Compensation thermique : R9 = résistance 1k à **+3300 ppm/K**, à coller contre Q1 (pâte thermique ou colle). Sans elle, l'accord dérive avec la température.
-- **Cœur dent de scie** (comme le 921) : le courant charge C10 (10 nF C0G) dans l'intégrateur U1C ; quand la rampe atteint 5 V, le comparateur U1D envoie une impulsion qui fait conduire le JFET Q2 et vide le condensateur.
+- **Cœur dent de scie** (comme le 921) : le courant charge C10 (10 nF C0G) dans l'intégrateur U1C ; quand la rampe atteint 5 V, le comparateur U1D (avec hystérésis R96/C22/C23) envoie une impulsion qui fait conduire le JFET Q2, branché directement aux bornes de C10, et vide le condensateur.
 - **SYNC** : un front montant sur l'entrée déclenche la même remise à zéro (synchro dure).
 - **SAW** (U2A), **TRIANGLE** (redresseur double alternance U2B/U2C), **SINE** (paire différentielle Q3 qui arrondit le triangle, ≈ 1,4 % de distorsion, puis U3A), **PULSE** (comparateur U3B, largeur U3C = WIDTH + PWM, sortie U3D).
 
@@ -20,7 +25,7 @@
 
 ## Simulation
 - Convertisseur expo (transistors) : rapport d'octave exact à mieux que 0,4 % de −5 à +5 V (≈ 6 cents à +5 octaves).
-- Le temps de remise à zéro (≈ 4 µs) fait baisser les aigus de ≈ 3 % à 8 kHz → compensé par **RV8** (en série avec C10).
+- Le temps de remise à zéro (≈ 4 µs) fait baisser les aigus de ≈ 3 % à 8 kHz → compensé par **RV8** (en série avec C10 ; depuis la rev 0.5 la décharge du JFET ne traverse plus RV8).
 
 ## Calibration (une fois, module chaud)
 1. RANGE sur 8', FREQUENCY au centre, rien dans 1V/OCT.

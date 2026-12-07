@@ -139,3 +139,6 @@ R44,40.000mm,20.500mm,Bottom,0
 R45,41.000mm,18.750mm,Bottom,0
 R46,39.250mm,22.250mm,Bottom,0
 R47,37.500mm,19.750mm,Bottom,90
+R96,33.250mm,38.750mm,Bottom,90
+C22,32.750mm,41.500mm,Bottom,90
+C23,37.500mm,38.500mm,Bottom,270
